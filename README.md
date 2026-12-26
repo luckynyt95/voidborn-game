@@ -15,7 +15,7 @@ WebAudio (original chiptune-metal). Total game size well under 1 MB.
 
 - True pixel art: the canvas backing store is **960×540**, upscaled
   nearest-neighbour with smoothing off (logical space 1280×720).
-- Hand-defined sprite maps (string grids) for the **12 heroes**,
+- Hand-defined sprite maps (string grids) for the **15 heroes**,
   **27 enemy types** (skeleton, bat, ghost wolf, ogre, stone golem, slime,
   cultist, necromancer, goblin, demon knight, stinger, weaver, bulwark,
   hexer, raider, mirage, pikeman, reaver, dreadnought, great-demon bosses…),
@@ -108,7 +108,7 @@ the single-file `BONK-THE-VOID-play.html` playtest build, or serve the folder:
   (portal summons), MOTHER OF THORNS (gravity pull + thorn lines) and
   THE LAST ECLIPSE (darkness arena), VORATH THE UNSEEN (teleport blink + fake-out charges), SABLE SERPENT (zigzag venom), ORBITAL WIDOW (orbit strafe) and PHASELESS SAINT (phase-shift immunity). Telegraphs (beam + charging orb, rune circles, shockwaves, meteor
   shadows) deal real dodgeable damage. Phase 3 enrages every boss.
-- **12 heroes** (not ships), each with a distinct sprite, stat
+- **15 heroes** (not ships), each with a distinct sprite, stat
   profile (SPD/ARM/DMG/MAG) and a unique **E-key power**: BONKER, LANCER,
   AEGIS, HELIOS, WRAITH, BUZZKILL, PYRE, GLACIA, TEMPEST, UMBRA, ORACLE,
   ECLIPSE. Most are long-term unlocks: 5,000-100,000 coins or hard
@@ -267,3 +267,22 @@ starts clean.
   no-damage boss, Sector 30, 100 bosses total, 2,000,000 score,
   15:00 Overdrive, Level 200, 50,000 kills in one run), with progress
   shown in the shop. Cosmetics never affect stats or score.
+
+
+## v21 overhaul (27 Dec 2026)
+- 5 new crafted monsters with unique telegraphed abilities: Void Mantis
+  (scythe combo), Prism Golem (splitting refraction shards), Chrono Wisp
+  (time sap), Gravemaw (vacuum bite), Star Serpent (constellation + charge).
+- 4 new bosses (16 total): Velmira Frost Empress, Gorath the Void Maw,
+  Tempest King, Chronarch — each with unique bullet patterns and attacks.
+- 3 LEGENDARY heroes — AURELION, NYXAR, CHRONARCH — unlock ONLY by reaching
+  Level 500 in one run. Never coin-buyable.
+- Legendary costume feats made near-impossible (60:00 survive, 1M total
+  kills, 150k kills/run, Sector 50, 10M score, Level 500, 10 flawless
+  bosses, 30:00 Overdrive). Mythical prices raised sharply.
+- Power-ups float in the void with bob/pulse/orbiting sparkles/rotating
+  halo; card power-up/spell icons float with pixel animation.
+- Platform identity: Poki/CrazyGames username auto on leaderboard, guests
+  Guest#XXXX. Packages: poki / crazygames / itch / gamedistribution zips.
+  No own server needed (Firebase leaderboard; Poki CSP approval required).
+- Build stamp v21 shown in menu; assets versioned ?v=12.

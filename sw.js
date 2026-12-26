@@ -1,6 +1,6 @@
 /* BONK THE VOID service worker — cache-first app shell, offline play.
    Bump CACHE_VERSION on every release so old shells are purged. */
-const CACHE_VERSION = 'bonk-the-void-v11';
+const CACHE_VERSION = 'bonk-the-void-v12';
 const APP_SHELL = [
   './',
   './index.html',

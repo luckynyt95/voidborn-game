@@ -9,6 +9,7 @@ const VIEW_SCALE = 0.47;                   // v15: zoom in just a little from v1
 const TIER_TIME = 120;                     // tier up every 2:00
 const BOSS_EVERY = 120;                    // named boss every 2:00 (first at 1:30)
 const DASH_TIME = 0.35;                    // fixed-direction dash burst; cooldown is 2s
+const BUILD_STAMP = 'v21-overhaul-2026-12-27';
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const dist2 = (ax, ay, bx, by) => { const dx = ax - bx, dy = ay - by; return dx * dx + dy * dy; };
@@ -50,12 +51,12 @@ const TIERS = [
   { name: 'Dawn Halo', feature: 'aurora', theme: 'Aurora dawn — stingers, phalanx, snipers', roster: ['stinger','phalanx','warden','sniper'], tint: 'rgba(125,180,220,0.10)', ground: 'ice', bg: '#24384a', bg2: '#355166', accent: '#7dd3fc', accent2: '#d4af37', nebula: ['#0369a1', '#6d28d9', '#0f766e', '#92400e'], bpm: 144, root: 77.78, scale: [0, 3, 5, 7, 10, 12, 15] , music:{lead:'triangle',bass:'triangle',pad:'sine',hook:2,prog:1,hat:0.5,leadVol:1.4}},
   { name: 'Violet Deep', theme: 'Mirror dark — weavers, wraiths, summoners', roster: ['weaver','wraith','summoner','splitter'], ground: 'void', bg: '#0a0618', bg2: '#1e1145', accent: '#a78bfa', accent2: '#d4af37', nebula: ['#6d28d9', '#0f766e', '#312e81', '#b45309'], bpm: 148, root: 82.41, scale: [0, 2, 5, 7, 9, 12, 14] , music:{lead:'sawtooth',bass:'sine',pad:'triangle',hook:1,prog:2,hat:0.8,leadVol:0.55}},
   { name: 'Crimson Eclipse', theme: 'Fast red horde — bulwarks, beetles, dashers', roster: ['bulwark','dasher','beetle','splitter'], ground: 'lava', bg: '#140408', bg2: '#330a16', accent: '#fb7185', accent2: '#e7c873', nebula: ['#9f1239', '#5b21b6', '#7f1d1d', '#0f766e'], bpm: 152, root: 69.30, scale: [0, 2, 5, 7, 9, 12, 14] , music:{lead:'sawtooth',bass:'square',pad:'sawtooth',hook:1,prog:2,hat:1.4,leadVol:0.5}},
-  { name: 'Teal Shallows', theme: 'Bright shallows — hexers, worms, healers', roster: ['hexer','shooter','worm','healer'], light: true, tint: 'rgba(45,212,191,0.30)', ground: 'stone', bg: '#155e63', bg2: '#2a9d8f', accent: '#2dd4bf', accent2: '#e7c873', nebula: ['#0d9488', '#155e75', '#6d28d9', '#92400e'], bpm: 156, root: 65.41, scale: [0, 3, 5, 7, 10, 12, 15] , music:{lead:'sine',bass:'sine',pad:'sine',hook:2,prog:1,hat:0.6,leadVol:1.5}},
+  { name: 'Teal Shallows', theme: 'Bright shallows — hexers, worms, healers', roster: ['hexer','shooter','worm','healer','voidmantis'], light: true, tint: 'rgba(45,212,191,0.30)', ground: 'stone', bg: '#155e63', bg2: '#2a9d8f', accent: '#2dd4bf', accent2: '#e7c873', nebula: ['#0d9488', '#155e75', '#6d28d9', '#92400e'], bpm: 156, root: 65.41, scale: [0, 3, 5, 7, 10, 12, 15] , music:{lead:'sine',bass:'sine',pad:'sine',hook:2,prog:1,hat:0.6,leadVol:1.5}},
   { name: 'Gilded Ruin', feature: 'ruin', theme: 'Golden ruins — raiders, tanks, burrowers', roster: ['raider','tank','phalanx','burrower'], tint: 'rgba(200,160,80,0.08)', ground: 'stone', bg: '#33291a', bg2: '#4a3a22', accent: '#e7c873', accent2: '#2dd4bf', nebula: ['#b45309', '#713f12', '#5b21b6', '#115e59'], bpm: 160, root: 92.50, scale: [0, 2, 4, 7, 9, 12, 14] , music:{lead:'triangle',bass:'square',pad:'triangle',hook:3,prog:1,hat:0.9,leadVol:1.2}},
-  { name: 'Abyssal Choir', theme: 'Mirages guarded by healers and summoners', roster: ['mirage','summoner','healer','shooter'], ground: 'void', bg: '#040d12', bg2: '#0a2436', accent: '#22d3ee', accent2: '#a78bfa', nebula: ['#155e75', '#4c1d95', '#0d9488', '#7f1d1d'], bpm: 164, root: 61.74, scale: [0, 3, 5, 7, 10, 12, 15] , music:{lead:'sine',bass:'sine',pad:'triangle',hook:0,prog:2,hat:0.4,leadVol:1.6}},
-  { name: 'Ember Crown', theme: 'Pikemen, bomb beetles and tanks on lava', roster: ['pikeman','beetle','tank','dasher'], ground: 'lava', bg: '#120806', bg2: '#2b1408', accent: '#e7c873', accent2: '#2dd4bf', nebula: ['#b45309', '#7f1d1d', '#5b21b6', '#0f766e'], bpm: 168, root: 87.31, scale: [0, 2, 4, 7, 9, 12, 14] , music:{lead:'square',bass:'sawtooth',pad:'sawtooth',hook:3,prog:0,hat:1.2,leadVol:0.9}},
-  { name: 'Event Horizon', theme: 'Reavers blink and snipe — wraiths, snipers', roster: ['reaver','wraith','sniper','summoner'], ground: 'void', bg: '#030308', bg2: '#0d0d2b', accent: '#c084fc', accent2: '#fb7185', nebula: ['#4c1d95', '#9f1239', '#164e63', '#92400e'], bpm: 172, root: 58.27, scale: [0, 3, 5, 7, 10, 12, 15] , music:{lead:'square',bass:'sine',pad:'sawtooth',hook:1,prog:2,hat:1.1,leadVol:0.8}},
-  { name: 'Eternal Void', theme: 'Dreadnoughts and every apex special', roster: ['dreadnought','reaver','raider','hexer','mirage','pikeman'], ground: 'grass', bg: '#02030a', bg2: '#101736', accent: '#e7c873', accent2: '#a78bfa', nebula: ['#0f766e', '#6d28d9', '#b45309', '#1e3a8a'], bpm: 176, root: 98.00, scale: [0, 3, 5, 7, 10, 12, 15] , music:{lead:'sawtooth',bass:'sawtooth',pad:'triangle',hook:3,prog:0,hat:1.5,leadVol:0.55}},
+  { name: 'Abyssal Choir', theme: 'Mirages guarded by healers and summoners', roster: ['mirage','summoner','healer','shooter','prismgolem'], ground: 'void', bg: '#040d12', bg2: '#0a2436', accent: '#22d3ee', accent2: '#a78bfa', nebula: ['#155e75', '#4c1d95', '#0d9488', '#7f1d1d'], bpm: 164, root: 61.74, scale: [0, 3, 5, 7, 10, 12, 15] , music:{lead:'sine',bass:'sine',pad:'triangle',hook:0,prog:2,hat:0.4,leadVol:1.6}},
+  { name: 'Ember Crown', theme: 'Pikemen, bomb beetles and tanks on lava', roster: ['pikeman','beetle','tank','dasher','chronowisp'], ground: 'lava', bg: '#120806', bg2: '#2b1408', accent: '#e7c873', accent2: '#2dd4bf', nebula: ['#b45309', '#7f1d1d', '#5b21b6', '#0f766e'], bpm: 168, root: 87.31, scale: [0, 2, 4, 7, 9, 12, 14] , music:{lead:'square',bass:'sawtooth',pad:'sawtooth',hook:3,prog:0,hat:1.2,leadVol:0.9}},
+  { name: 'Event Horizon', theme: 'Reavers blink and snipe — wraiths, snipers', roster: ['reaver','wraith','sniper','summoner','gravemaw'], ground: 'void', bg: '#030308', bg2: '#0d0d2b', accent: '#c084fc', accent2: '#fb7185', nebula: ['#4c1d95', '#9f1239', '#164e63', '#92400e'], bpm: 172, root: 58.27, scale: [0, 3, 5, 7, 10, 12, 15] , music:{lead:'square',bass:'sine',pad:'sawtooth',hook:1,prog:2,hat:1.1,leadVol:0.8}},
+  { name: 'Eternal Void', theme: 'Dreadnoughts and every apex special', roster: ['dreadnought','reaver','raider','hexer','mirage','pikeman','starserpent','gravemaw'], ground: 'grass', bg: '#02030a', bg2: '#101736', accent: '#e7c873', accent2: '#a78bfa', nebula: ['#0f766e', '#6d28d9', '#b45309', '#1e3a8a'], bpm: 176, root: 98.00, scale: [0, 3, 5, 7, 10, 12, 15] , music:{lead:'sawtooth',bass:'sawtooth',pad:'triangle',hook:3,prog:0,hat:1.5,leadVol:0.55}},
 ];
 const tierOf = t => Math.floor(t / TIER_TIME) + 1;
 const sectorOf = t => tierOf(t);
@@ -82,6 +83,10 @@ const BOSSES = [
   { name: 'SABLE SERPENT', icon: '∿', color: '#84cc16', kind: 'zigzag', title: 'THE ZIGZAG VENOM', hpMul: 1.45, dmgMul: 1.3, speedMul: 1.35, r: 62 },
   { name: 'ORBITAL WIDOW', icon: '◎', color: '#f472b6', kind: 'orbit', title: 'THE ORBITING WIDOW', hpMul: 1.55, dmgMul: 1.4, speedMul: 1.15, r: 66 },
   { name: 'PHASELESS SAINT', icon: '✧', color: '#e0e7ff', kind: 'phase', title: 'THE PHASELESS SAINT', hpMul: 1.7, dmgMul: 1.5, speedMul: 1.1, r: 68 },
+  { name: 'VELMIRA, FROST EMPRESS', icon: '❄', color: '#a5f3fc', kind: 'frost', title: 'SHE WHO FREEZES TIME', hpMul: 1.8, dmgMul: 1.55, speedMul: 1.0, r: 70 },
+  { name: 'GORATH, THE VOID MAW', icon: '◉', color: '#f43f5e', kind: 'voidmaw', title: 'THE HUNGER BETWEEN STARS', hpMul: 2.1, dmgMul: 1.65, speedMul: 0.86, r: 82 },
+  { name: 'TEMPEST KING', icon: 'ϟ', color: '#fde047', kind: 'stormking', title: 'CROWN OF THE ETERNAL STORM', hpMul: 1.85, dmgMul: 1.6, speedMul: 1.22, r: 68 },
+  { name: 'CHRONARCH', icon: '◷', color: '#c084fc', kind: 'chrono', title: 'HE WHO OWNS EVERY SECOND', hpMul: 2.0, dmgMul: 1.7, speedMul: 1.12, r: 72 },
 ];
 const ELITE_NAMES = ['CRIMSON WARDEN', 'VOID LANCER', 'VOID REAPER', 'IRON HUSK',
   'NULL PRIEST', 'VOID SPECTRE', 'DEEP STALKER', 'LAST SENTINEL'];
@@ -137,6 +142,15 @@ const CHARACTERS = [
   { id:'eclipse', name:'ECLIPSE', desc:'The final hero. Gravity, nova, ruin.', unlock:'Defeat 15 bosses or 100,000 coins', cost:100000,
     hull:'#111827', accent:'#ffd166', trail:'#a78bfa', power:'EVENT COLLAPSE', powerDesc:'Black hole plus void nova detonation', cd:36,
     bars:{SPD:4,ARM:4,DMG:5,MAG:4} },
+  { id:'aurelion', name:'AURELION', desc:'LEGENDARY — seraph of the first dawn. Six wings of living light.', unlock:'Reach Level 500 in one run', cost:Infinity, legendary:true,
+    hull:'#fff7d6', accent:'#ffd166', trail:'#fde68a', power:'DAWN OF CREATION', powerDesc:'Screen-wide dawn: massive damage, full heal, 5s invulnerable', cd:40,
+    bars:{SPD:4,ARM:5,DMG:5,MAG:5} },
+  { id:'nyxar', name:'NYXAR', desc:'LEGENDARY — void god in hero form. The horde orbits him.', unlock:'Reach Level 500 in one run', cost:Infinity, legendary:true,
+    hull:'#1e1b4b', accent:'#e879f9', trail:'#7c3aed', power:'VOID SINGULARITY', powerDesc:'Colossal black hole devours and crushes everything for 8s', cd:42,
+    bars:{SPD:5,ARM:4,DMG:5,MAG:5} },
+  { id:'chronarch', name:'CHRONARCH', desc:'LEGENDARY — keeper of every second. Enemies age, he does not.', unlock:'Reach Level 500 in one run', cost:Infinity, legendary:true,
+    hull:'#164e63', accent:'#a5f3fc', trail:'#22d3ee', power:'END OF TIME', powerDesc:'Freeze the horde 6s while you move and fire at triple rate', cd:44,
+    bars:{SPD:5,ARM:5,DMG:4,MAG:5} },
 ];
 
 const HERO_LORE = {
@@ -152,6 +166,9 @@ const HERO_LORE = {
   umbra:{tag:'The shadow that crits in the dark.',passive:'Assassin — +28% critical chance.'},
   oracle:{tag:'She has already seen your victory.',passive:'Prophecy — +45% XP, +30% coins.'},
   eclipse:{tag:'Eclipse lord of the final dark.',passive:'Event Horizon — +40% damage below half HP.'},
+  aurelion:{tag:'Six wings. One dawn. No mercy.',passive:'Living Dawn — permanent radiant aura, +50% Resonance, revive once per run at 50% HP.'},
+  nyxar:{tag:'The void looked back — and knelt.',passive:'Gravity Throne — enemies near you are dragged and slowed; +60% knockback.'},
+  chronarch:{tag:'He has already won this fight tomorrow.',passive:'Stolen Seconds — dash cooldown halved, +35% fire rate, enemies near you crawl.'},
 };
 const heroOf = id => CHARACTERS.find(c => c.id === id) || CHARACTERS[0];
 const EVOLUTIONS = [
@@ -368,20 +385,20 @@ const RARITIES = [
   { id:'uncommon', name:'UNCOMMON', color:'#4ade80', base:14000 },
   { id:'rare', name:'RARE', color:'#38bdf8', base:32000 },
   { id:'epic', name:'EPIC', color:'#c084fc', base:75000 },
-  { id:'mythical', name:'MYTHICAL', color:'#ff2d40', base:340000 },
+  { id:'mythical', name:'MYTHICAL', color:'#ff2d40', base:2500000 },
   { id:'legendary', name:'LEGENDARY', color:'#ffd166', base:0 }, // NOT buyable: feat unlock only
 ];
 const rarityOf = i => i < 4 ? RARITIES[0] : i < 8 ? RARITIES[1] : i < 11 ? RARITIES[2] : i < 13 ? RARITIES[3] : i < 14 ? RARITIES[4] : RARITIES[5];
 // Legendary feats: near-impossible, one per slot. Progress reads lifetime bests.
 const LEGENDARY_FEATS = {
-  hat:    { label:'Survive 30:00 in one run', goal:1800, cur:()=>meta.bestTime||0, fmt:v=>fmtTime(v)+' / 30:00' },
-  cape:   { label:'100,000 total kills', goal:100000, cur:()=>meta.totalKills||0 },
-  armor:  { label:'Defeat a boss without taking damage', goal:1, cur:()=>meta.noDamageBoss?1:0 },
-  gloves: { label:'50,000 kills in one run', goal:50000, cur:()=>meta.bestKills||0 },
-  boots:  { label:'Reach Sector 10, Lap 3 (Sector 30)', goal:30, cur:()=>meta.bestTier||0 },
-  aura:   { label:'Score 2,000,000 in one run', goal:2000000, cur:()=>meta.bestScore||0 },
-  trail:  { label:'Survive 15:00 on Overdrive', goal:900, cur:()=>meta.bestOverdrive||0, fmt:v=>fmtTime(v)+' / 15:00' },
-  pet:    { label:'Reach Level 200 in one run', goal:200, cur:()=>meta.bestLevel||0 },
+  hat:    { label:'Survive 60:00 in one run', goal:3600, cur:()=>meta.bestTime||0, fmt:v=>fmtTime(v)+' / 60:00' },
+  cape:   { label:'1,000,000 total kills', goal:1000000, cur:()=>meta.totalKills||0 },
+  armor:  { label:'Defeat 10 bosses without taking damage (lifetime)', goal:10, cur:()=>meta.noDamageBossCount||0 },
+  gloves: { label:'150,000 kills in one run', goal:150000, cur:()=>meta.bestKills||0 },
+  boots:  { label:'Reach Sector 50 (Lap 5)', goal:50, cur:()=>meta.bestTier||0 },
+  aura:   { label:'Score 10,000,000 in one run', goal:10000000, cur:()=>meta.bestScore||0 },
+  trail:  { label:'Survive 30:00 on Overdrive', goal:1800, cur:()=>meta.bestOverdrive||0, fmt:v=>fmtTime(v)+' / 30:00' },
+  pet:    { label:'Reach Level 500 in one run', goal:500, cur:()=>meta.bestLevel||0 },
 };
 function legendaryProgress(it) {
   const f = LEGENDARY_FEATS[it.slot]; if (!f) return null;
@@ -1000,7 +1017,7 @@ const Poki = {
   },
   gameplayStop() {
     if (!this.playing) return;
-    Poki.gameplayStop();
+    try { if (window.PokiSDK && window.PokiSDK.gameplayStop) window.PokiSDK.gameplayStop(); } catch (e) {}
     this.playing = false;
   },
 };
@@ -1470,6 +1487,9 @@ function startRun(daily) {
   if (ch === 'umbra') { stats.crit += 0.28; stats.speed *= 1.28; stats.dmg *= 1.25; stats.maxHp = Math.round(stats.maxHp * 0.68); }
   if (ch === 'oracle') { stats.magnet = 260; stats.xpMul *= 1.45; stats.regen += 1.6; stats.dmg *= 0.9; }
   if (ch === 'eclipse') { stats.dmg *= 1.55; stats.nova += 1; stats.orbit += 1; stats.armor += 3; stats.speed *= 1.1; stats.maxHp = Math.round(stats.maxHp * 1.2); }
+  if (ch === 'aurelion') { stats.dmg *= 1.9; stats.nova += 2; stats.orbit += 2; stats.armor += 6; stats.regen += 2.4; stats.speed *= 1.14; stats.magnet = 260; stats.maxHp = Math.round(stats.maxHp * 1.45); }
+  if (ch === 'nyxar') { stats.dmg *= 2.0; stats.knockback = 1.6; stats.lightning += 2; stats.crit += 0.18; stats.speed *= 1.2; stats.magnet = 260; stats.maxHp = Math.round(stats.maxHp * 1.3); }
+  if (ch === 'chronarch') { stats.dmg *= 1.6; stats.fireRate *= 1.35; stats.pierce += 3; stats.speed *= 1.22; stats.armor += 4; stats.magnet = 260; stats.maxHp = Math.round(stats.maxHp * 1.35); }
   player = {
     x: WORLD_W / 2, y: WORLD_H / 2, vx: 0, vy: 0, r: 15, hp: stats.maxHp,
     angle: -Math.PI / 2, lean: 0, squash: 0, fireCd: 0.3, hurtCd: 0, level: 1, xp: 0, xpNeed: xpNeedFor(1),
@@ -1484,8 +1504,8 @@ function startRun(daily) {
     upgradesTaken: {}, hintShown: true,
     resonance: 0, resonanceIdle: 0, burstT: 0, resCooldown: 0, slowT: 0, mutator:null, mutatorT:0, rainCd:2, goblin:null, shrine:null, evolved:{}, character: meta.character||'vessel', overdrive: !!meta.overdrive,
     shieldT: 0, freezeT: 0, vacuumT: 0, powerCd: 7, doubleT: 0,
-    cloneT: 0, cloneCd: 0, cloneCount: 0, crownT: 0, crownCd: 0, requiemT: 0, phoenix: false, anthemT: 0, cathedralT: 0, gemT: 0, dawnT: 0, gravityT: 0, gravityX: 0, gravityY: 0, flashT: 0,
-    cloakT: 0, dilationT: 0, dronesT: 0, droneCd: 0, solarT: 0, solarA: 0, flareT: 0, flareA: 0, auraCd: 0, contactCd: 0,
+    cloneT: 0, cloneCd: 0, cloneCount: 0, crownT: 0, crownCd: 0, requiemT: 0, anthemT: 0, cathedralT: 0, gemT: 0, dawnT: 0, gravityT: 0, gravityX: 0, gravityY: 0, flashT: 0,
+    cloakT: 0, dilationT: 0, phoenix: (meta.character==='aurelion'), dronesT: 0, droneCd: 0, solarT: 0, solarA: 0, flareT: 0, flareA: 0, auraCd: 0, contactCd: 0,
     waveCd: 52, pendingWave: null, waveCount: 0, mutator2: null, arena: null,
     combo: 0, comboT: 0, comboBest: 0, shrineCd: rr(60, 90), shrineCount: 0,
     eventCd: rr(100, 140), eventCount: 0, meteorEventT: 0, meteorEventCd: 0,
@@ -1560,6 +1580,11 @@ const ENEMY_TYPES = {
   pikeman:  { r: 18, hp: 245, speed: 158, dmg: 29, xp: 6,  color: '#e2e8f0' },
   reaver:   { r: 16, hp: 285, speed: 248, dmg: 34, xp: 7,  color: '#ef4444', shield: 140, speedCap: 800 },
   dreadnought:{ r: 44, hp: 1900,speed: 90, dmg: 46, xp: 18, color: '#c2410c', shield: 760 },
+  voidmantis:{ r: 17, hp: 260, speed: 238, dmg: 32, xp: 7, color: '#a3e635', speedCap: 820 },
+  prismgolem:{ r: 30, hp: 980, speed: 82,  dmg: 34, xp: 10,color: '#e879f9', shield: 650 },
+  chronowisp:{ r: 14, hp: 190, speed: 205, dmg: 26, xp: 8, color: '#a5f3fc', speedCap: 760 },
+  gravemaw: { r: 34, hp: 1250,speed: 92,  dmg: 44, xp: 12,color: '#f43f5e', shield: 420 },
+  starserpent:{ r: 20, hp: 620, speed: 190, dmg: 36, xp: 11,color: '#fde047', speedCap: 800 },
   boss:     { r: 62, hp: 3800,speed: 118, dmg: 42, xp: 80,color: '#ff3b57', shield: 700 },
 };
 let enemyId = 1;
@@ -1628,6 +1653,8 @@ const ENEMY_WINDOW = {
   stinger:  [2, 9, 16], weaver: [3, 11, 13], bulwark: [4, 12, 8],
   hexer:    [5, 99, 11], raider: [6, 99, 14], mirage: [7, 99, 11],
   pikeman:  [8, 99, 11], reaver: [9, 99, 13], dreadnought: [10, 99, 1.6],
+  voidmantis:[5, 99, 9], prismgolem:[7, 99, 5], chronowisp:[8, 99, 8],
+  gravemaw: [9, 99, 4.5], starserpent:[10, 99, 6],
 };
 function pickType() {
   const sector = run.tier;                       // 1,2,3... across laps
@@ -2067,10 +2094,10 @@ function updateSpells(dt) {
 const AB_RANGE = { mini:300, goblin:620, sniper:1150, shooter:820, summoner:860,
   healer:820, phalanx:760, warden:760, tank:680, elite:900,
   stinger:720, weaver:760, bulwark:640, hexer:820, raider:780,
-  mirage:760, pikeman:820, reaver:860, dreadnought:900 };
+  mirage:760, pikeman:820, reaver:860, dreadnought:900, voidmantis:820, prismgolem:860, chronowisp:840, gravemaw:780, starserpent:900 };
 const AB_CD = { mini:4.2, chaser:6.5, speeder:5.5, dasher:6, goblin:8, elite:8.5,
   stinger:4.4, weaver:5.2, bulwark:6.4, hexer:5.6, raider:5.0,
-  mirage:6.0, pikeman:5.4, reaver:6.8, dreadnought:7.5 };
+  mirage:6.0, pikeman:5.4, reaver:6.8, dreadnought:7.5, voidmantis:5.2, prismgolem:6.6, chronowisp:6.2, gravemaw:7.0, starserpent:6.4 };
 function spawnEncircle(n, type, radius) {
   const a0 = rr(0, TAU);
   for (let i = 0; i < n; i++) {
@@ -2298,6 +2325,35 @@ function fireEnemyAbility(e) {
       shake = Math.max(shake, 8); AudioSys.horn();
       subtoast('DREADNOUGHT ORDNANCE — keep moving');
       break; }
+    case 'voidmantis': { // SCYTHE COMBO: three predictive cross-dashes
+      e.dashChain = 3; e.abBoostT = 2.2;
+      subtoast('VOID MANTIS — scythe combo'); AudioSys.dash(); break; }
+    case 'prismgolem': { // REFRACTION: radial prism shards that split mid-flight
+      const n = 12, a0 = rr(0, TAU);
+      for (let i = 0; i < n; i++) { const a = a0 + i / n * TAU;
+        pushEBullet({ x:e.x, y:e.y-14, vx:Math.cos(a)*295, vy:Math.sin(a)*295, life:3.6,
+          dmg:Math.round(22*(1+run.t/430)), color:'#e879f9', r:11, thrown:true, kind:'bottle', splitT:0.8 }); }
+      e.shield = Math.max(e.shield||0, e.maxShield*0.6); shake = Math.max(shake,5); break; }
+    case 'chronowisp': // TIME SAP: slows hero, steals dash, blinks behind
+      if (d < 640 && player.dashT <= 0) { run.latchT = Math.max(run.latchT||0, 2.2);
+        player.dashCd = Math.max(player.dashCd||0, 1.6); subtoast('CHRONO WISP — time sapped, dash!'); }
+      addParticles(e.x,e.y,e.color,26,300,0.45,4);
+      e.x = clamp(player.x - ux*340, 40, WORLD_W-40); e.y = clamp(player.y - uy*340, 40, WORLD_H-40);
+      break;
+    case 'gravemaw': { // EVENT HORIZON BITE: vacuum pull then slam where you stand
+      if (player.dashT <= 0 && d < 720) { player.vx += ux*620; player.vy += uy*620; }
+      telegraphs.push({ kind:'slam', x:player.x, y:player.y, r:150, t:0.95, max:0.95, dmg:e.dmg, color:'#f43f5e' });
+      rings.push({ x:e.x, y:e.y, r:16, maxR:340, life:0.55, color:'#f43f5e' });
+      shake = Math.max(shake,7); subtoast('GRAVEMAW — it pulls you in'); break; }
+    case 'starserpent': { // CONSTELLATION: orbiting star bullets + serpent charge
+      const n = 10, a0 = rr(0, TAU);
+      for (let i = 0; i < n; i++) { const a = a0 + i / n * TAU;
+        pushEBullet({ x:e.x, y:e.y-10, vx:Math.cos(a)*260, vy:Math.sin(a)*260, life:4.0,
+          dmg:Math.round(24*(1+run.t/430)), color:'#fde047', r:10, spiral:i }); }
+      const lead = clamp(d/860, 0, 0.45);
+      const a = Math.atan2(player.y+player.vy*lead-e.y, player.x+player.vx*lead-e.x);
+      telegraphs.push({ kind:'chargepath', x:e.x, y:e.y, angle:a, len:820, w:e.r*1.7, t:0.5, max:0.5, color:'#fde047' });
+      e.chargeT = 0.5; e.chargeX = Math.cos(a); e.chargeY = Math.sin(a); break; }
     case 'healer': // SANCTUARY: heal + cleanse + shield allies (no dome)
       for (const o of enemies) if (!o.dead && dist2(o.x, o.y, e.x, e.y) < 480 * 480) {
         o.hp = Math.min(o.maxHp, o.hp + o.maxHp * 0.09 + 22);
@@ -2483,7 +2539,7 @@ function tryDash() {
   player.dashX = dx; player.dashY = dy;
   // Usual dash: one fast fixed-direction burst (0.35s), powerful
   // shred + i-frames, 2s cooldown (Lancer 40% faster). No steering.
-  player.dashT = DASH_TIME; player.dashCd = run.character === 'lancer' ? 1.2 : 2.0; player.dashHit = new Set();
+  player.dashT = DASH_TIME; player.dashCd = run.character === 'chronarch' ? 1.0 : run.character === 'lancer' ? 1.2 : 2.0; player.dashHit = new Set();
   player.hurtCd = Math.max(player.hurtCd, 0.45); // i-frames through the dash
   player.vx = dx * 1450; player.vy = dy * 1450;
   AudioSys.dash();
@@ -2558,6 +2614,20 @@ function useAbility() {
       for (const e of enemies) if (!e.dead && dist2(player.x,player.y,e.x,e.y) < R*R) damageEnemy(e, effDmg()*7+160, 0, 0);
       AudioSys.burst(); shake = Math.max(shake, 16); break;
     }
+    case 'aurelion': // DAWN OF CREATION
+      player.hp = stats.maxHp; run.shieldT = Math.max(run.shieldT, 5); ebullets = [];
+      rings.push({ x: player.x, y: player.y, r: 20, maxR: 1500, life: 1.0, color: '#ffd166' });
+      for (const e of [...enemies]) if (!e.dead) { const a=Math.atan2(e.y-player.y,e.x-player.x);
+        e.stunT=Math.max(e.stunT,1.6); damageEnemy(e, effDmg()*10+400, Math.cos(a)*900, Math.sin(a)*900); }
+      AudioSys.burst(); shake = Math.max(shake, 18); break;
+    case 'nyxar': { const t = nearestEnemy(player.x, player.y, 1100);
+      run.gravityT = 8; run.gravityX = t ? t.x : player.x; run.gravityY = t ? t.y : player.y;
+      run.blackholeT = Math.max(run.blackholeT||0, 8);
+      rings.push({ x: player.x, y: player.y, r: 20, maxR: 1100, life: 0.9, color: '#e879f9' });
+      AudioSys.nova(); shake = Math.max(shake, 16); break; }
+    case 'chronarch': run.freezeT = Math.max(run.freezeT, 6); run.dilationT = 6; run.overclockT = Math.max(run.overclockT||0, 6);
+      rings.push({ x: player.x, y: player.y, r: 16, maxR: 1200, life: 1.0, color: '#a5f3fc' });
+      AudioSys.freezeSnd(); break;
     case 'hornet': // SWARM DRONES
       run.dronesT = 15; run.droneCd = 0; AudioSys.powerup();
       addParticles(player.x, player.y, '#a3e635', 44, 320, 0.7, 4);
@@ -2568,7 +2638,7 @@ function useAbility() {
 // ---------------- Resonance (the distinguishing factor) ----------------
 function addResonance(amount) {
   if (run.burstT > 0 || run.resCooldown > 0) return;
-  run.resonance = Math.min(100, run.resonance + amount * (run.character === 'vessel' ? 1.3 : 1));
+  run.resonance = Math.min(100, run.resonance + amount * (run.character === 'aurelion' ? 1.5 : run.character === 'vessel' ? 1.3 : 1));
   run.resonanceIdle = 0;
   if (run.resonance >= 100) triggerBurst();
 }
@@ -2761,7 +2831,7 @@ function killEnemy(e) {
     }
   }
   if (e.type === 'boss') {
-    run.bossesBonked++; meta.bossesTotal=(meta.bossesTotal||0)+1; if ((run.bossDamageTaken || 0) <= 0) { meta.noDamageBoss = true; subtoast('NO-DAMAGE BOSS — LEGENDARY ARMOR UNLOCKED'); } evaluateLegendary(); if(!meta.unlocked.aegis){meta.unlocked.aegis=true; subtoast('AEGIS UNLOCKED');} saveMeta();
+    run.bossesBonked++; meta.bossesTotal=(meta.bossesTotal||0)+1; if ((run.bossDamageTaken || 0) <= 0) { meta.noDamageBoss = true; meta.noDamageBossCount=(meta.noDamageBossCount||0)+1; subtoast('FLAWLESS BOSS '+meta.noDamageBossCount+'/10 — LEGENDARY ARMOR'); } evaluateLegendary(); if(!meta.unlocked.aegis){meta.unlocked.aegis=true; subtoast('AEGIS UNLOCKED');} saveMeta();
     $('boss-bar').classList.add('hidden');
     $('objective').textContent = 'BONK THE VOID';
     toast(e.name + ' DOWN', '#ff6b81');
@@ -3552,6 +3622,16 @@ function update(dt) {
           const n = enraged ? 26 : 18, a0 = rr(0, TAU);
           for (let i = 0; i < n; i++) { const a = a0 + i / n * TAU;
             pushEBullet({ x: e.x, y: e.y, vx: Math.cos(a) * 168 * bInt, vy: Math.sin(a) * 168 * bInt, life: 3.8, dmg: bdmg, homing: kind === 'gravity' ? 0.95 : 0.25 }); }
+        } else if (kind === 'frost' || kind === 'chrono') {
+          e.shootCd = (enraged ? 0.7 : 1.0) * 0.56 / bInt;
+          const n = enraged ? 30 : 22, a0 = e.phaseT * (kind === 'chrono' ? -2.1 : 1.6);
+          for (let i = 0; i < n; i++) { if (i % 6 === 0) continue; const a = a0 + i / n * TAU;
+            pushEBullet({ x:e.x, y:e.y, vx:Math.cos(a)*225*bInt, vy:Math.sin(a)*225*bInt, life:4.2, dmg:bdmg, spiral:i }); }
+        } else if (kind === 'voidmaw' || kind === 'stormking') {
+          e.shootCd = (enraged ? 0.75 : 1.05) * 0.56 / bInt;
+          const n = enraged ? 34 : 24, a0 = Math.atan2(dy, dx);
+          for (let i = 0; i < n; i++) { const a = a0 + (i / n - 0.5) * 3.0;
+            pushEBullet({ x:e.x, y:e.y, vx:Math.cos(a)*275*bInt, vy:Math.sin(a)*275*bInt, life:3.8, dmg:bdmg, homing: kind === 'voidmaw' ? 0.7 : 0.15 }); }
         } else if (kind === 'slam') {
           e.shootCd = (enraged ? 1.05 : 1.45) * 0.56 / bInt;
           for (let i = 0; i < (enraged ? 10 : 7); i++) { const a = rr(0, TAU);
@@ -3676,6 +3756,25 @@ function update(dt) {
           else if (roll < 0.72) { for (const off of [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4])
             telegraphs.push({ kind: 'beamzone', x: e.x, y: e.y, angle: Math.atan2(dy, dx) + off, len: 880, w: 58, t: 0.85, max: 0.85, dmg: Math.min(92, Math.round(e.dmg * 0.62)), color: '#e0e7ff', both: true }); }
           else lineAtk(Math.atan2(dy, dx), 880, 96, 0.55);
+        } else if (kind === 'frost') {
+          if (roll < 0.45) { for (const off of [-0.6,-0.3,0,0.3,0.6])
+            telegraphs.push({ kind:'beamzone', x:e.x, y:e.y, angle:Math.atan2(dy,dx)+off, len:860, w:56, t:0.85, max:0.85, dmg:Math.min(90,Math.round(e.dmg*0.6)), color:'#a5f3fc' }); }
+          else if (roll < 0.75) { slamAt(player.x,player.y,190,0.9); slamAt(player.x+rr(-320,320),player.y+rr(-240,240),155,1.05); }
+          else lineAtk(Math.atan2(dy,dx), 840, 92, 0.55);
+        } else if (kind === 'voidmaw') {
+          if (player.dashT <= 0 && d < 900) { player.vx += dx/d*520; player.vy += dy/d*520; }
+          if (roll < 0.5) slamAt(player.x,player.y,215,0.95);
+          else if (roll < 0.8) telegraphs.push({ kind:'summon', x:e.x, y:e.y, r:125, t:0.8, max:0.8, boss:true, color:'#f43f5e' });
+          else lineAtk(Math.atan2(dy,dx), 800, 120, 0.6);
+        } else if (kind === 'stormking') {
+          if (roll < 0.5) { for (let i=0;i<5;i++) slamAt(clamp(player.x+rr(-420,420),60,WORLD_W-60), clamp(player.y+rr(-320,320),60,WORLD_H-60), 135, 0.7+i*0.13); }
+          else if (roll < 0.8) lineAtk(Math.atan2(dy,dx), 900, 84, 0.5);
+          else { e.laserWarnT = 0.85; e.laserA = Math.atan2(dy,dx); AudioSys.bossWarn(); }
+        } else if (kind === 'chrono') {
+          if (roll < 0.4) { e.phaseShiftT = 1.3; for (const off of [0,Math.PI/3,2*Math.PI/3])
+            telegraphs.push({ kind:'beamzone', x:e.x, y:e.y, angle:Math.atan2(dy,dx)+off, len:900, w:54, t:0.85, max:0.85, dmg:Math.min(92,Math.round(e.dmg*0.62)), color:'#c084fc', both:true }); }
+          else if (roll < 0.72) { slamAt(player.x,player.y,200,0.85); slamAt(e.x,e.y,250,1.0); }
+          else lineAtk(Math.atan2(dy,dx), 920, 96, 0.5);
         } else { // eclipse: everything, enrage worse
           if (roll < 0.35) { e.laserWarnT = 0.85; e.laserA = Math.atan2(dy, dx); AudioSys.bossWarn(); subtoast('ECLIPSE BEAM — move!'); }
           else if (roll < 0.6) { slamAt(player.x, player.y, 200, 0.9); slamAt(e.x, e.y, 260, 1.0); }
@@ -4493,6 +4592,35 @@ const ENEMY_MAPS = {
     '.KAAAKAAADDDDAAAKAAAK...','KAAAAKAAADDDDAAAKAAAAK..','KAAAK.KAAAAAAAAK.KAAAK..',
     'KKKK..KABBBBBBAK..KKKK..','......KAAAAAAAAK........','.....KAAKAAAAKAAK.......',
     '....KAAAK....KAAAK......','...KAAAK......KAAAK.....','..KKKKK........KKKKK....'],
+  voidmantis: [ // scythe mantis: triangular head, huge blade arms, folded wings
+    'KKK....KKKKKK....KKK','KAAAK.KAAAAAAAAK.KAAK','.KAAKAAEEAAEEAAKAAK..',
+    '..KAAKAAAAAAAAKAAK...','...KAAAKKKKAAAK......','KKK.KAAAAAAAAAAK.KKK.',
+    'KAAAKAAADDAAAKAAAK...','.KAAK.KAAAAAAK.KAAK..','..KK..KAAKKAAK..KK...',
+    '.....KAAK..KAAK......','....KAAAK..KAAAK.....','...KAAAK....KAAAK....',
+    '..KKKK......KKKK.....'],
+  prismgolem: [ // crystal golem: faceted prism head, shard shoulders, core
+    '.......KKKK.......','......KAAAAK......','.....KAAEEAAK.....','....KAAAAAAAAK....',
+    '.KKK.KAAKKKKAAK.KKK.','KAAAKAAAAAAAAAAKAAAK','KAAKAAADDDDAAAAKAAK.',
+    '.KK.KAAADDDDAAAK.KK.','....KAAAAAAAAAAK....','...KAAKAAAAAAKAAK...',
+    '..KAAAK.KAAK.KAAAK..','..KKKK..KAAK..KKKK..','.......KAAAAK.......',
+    '......KAAK.KAAK.....','.....KKKK...KKKK....'],
+  chronowisp: [ // clock wisp: hourglass body, ring halo, clock hands
+    '....KKKKKKKK....','..KKAAAAAAAAKK..','.KAAK.KKKK.KAAK.','KAAK.KAAAAK.KAAK',
+    'KAAK.KAEEAK.KAAK','.KAAK.KKKK.KAAK.','..KKAAAAAAAAKK..','....KAAKKAAK....',
+    '...KAAKAAKAAK...','..KAAK.KAAK.KAAK','..KK...KAAK...KK','.......KAAK.....',
+    '......KAAAAK....','.....KKK..KKK...'],
+  gravemaw: [ // void maw: ring of teeth around a black core, claw arms
+    'KKK....KKKKKK....KKK','KAAAK.KAAAAAAAAK.KAAK','.KAAKKAAKKKKAAKKAAK..',
+    '..KAAK.KKKKKK.KAAK...','..KAAK.KWWWWK.KAAK...','KKKAAK.KWKKWK.KAAKKK.',
+    'KAAAAK.KWWWWK.KAAAAK.','.KAAAK.KKKKKK.KAAAK..','..KAAKAAKKKKAAKAAK...',
+    '...KAAAAAAAAAAAAK....','..KKKAAKAAAAKAAKKK...','.KAAAK.KAAAAK.KAAAK..',
+    '.KKK...KAAKAAK..KKK..','......KAAAK.KAAAK....','.....KKKKK..KKKKK....'],
+  starserpent: [ // celestial serpent: horned head, star fins, coiled body
+    'KKK....KKKKKK....KKK','KAAAK.KAAAAAAAAK.KAAK','.KAAKAAEEAAEEAAKAAK..',
+    '..KAAKAAAAAAAAKAAK...','...KAAAKKKKAAAK......','..KKKAAAAAAAAKKK.....',
+    '.KAAAKAAADDAAAKAAAK..','KAAK.KAAAAAAAAK.KAAK.','.KK.KAAKAAAAKAAK.KK..',
+    '....KAAK.KAAK.KAAK...','...KAAAK.KAAK.KAAAK..','..KAAAK..KAAK..KAAAK.',
+    '..KKKK...KAAK...KKKK.','........KAAAAK.......','.......KKK..KKK......'],
   boss: [ // great demon, 20 wide
     '.KKK..............KKK','.KAAK..KKKKKKKK..KAAK','..KKKKAAAAAAAAKKKK..',
     '....KAAAAAAAAAAAAK....','...KAAAAAAAAAAAAAAK...','...KAAEEEAAAAEEEAAK...',
@@ -4503,6 +4631,10 @@ const ENEMY_MAPS = {
 };
 
 const BOSS_MAPS = {
+  frost: ['....KKKKKKKK....','..KKAAAAAAAAKK..','.KAAKAAEEAAKAAK.','KAAKAAAAAAAAKAAK','KAAK.KKKKKK.KAAK','.KK.KAADDAAK.KK.','....KAAAAAAK....','..KKKAAAAAAKKK..','.KAAAKAAAAKAAAK.','KAAK.KAAAAK.KAAK','.KK..KAAKKAAK.KK','.....KAAK.KAAK..','....KAAAK.KAAAK.','...KKKKK..KKKKK.'],
+  voidmaw: ['KKK..KKKKKK..KKK','KAAKKAAAAAAAAKKAAK','.KAAK.KKKKKK.KAAK.','..KAA.KWWWWK.AAK..','KKKAA.KWKKWK.AAKKK','KAAAA.KWWWWK.AAAAK','.KAAAK.KKKKKK.KAAAK','..KAAAAAAAAAAAAK..','..KKKAAKAAKAAKKK..','.KAAAK.KAAK.KAAAK.','.KKK..KAAKAAK.KKK.','.....KAAAK.KAAAK..','....KKKKK..KKKKK..'],
+  stormking: ['..KK.KKKKKK.KK..','.KAAKAAAAAAKAAK.','KAAKAAEEAAEEKAAK','KAAKAAAAAAAAKAAK','.KK.KAAKKKAAK.KK','....KAAAAAAK....','..KKKAAADDAAKKK.','.KAAAKAAAAKAAAK.','KAAK.KAAAAK.KAAK','.KK..KAAKKAAK.KK','.....KAAK.KAAK..','....KAAAK.KAAAK.','...KKKKK..KKKKK.'],
+  chrono: ['....KKKKKKKK....','..KKAAAAAAAAKK..','.KAAK.KKKK.KAAK.','KAAK.KAEEAK.KAAK','KAAK.KAAAAK.KAAK','.KAAK.KKKK.KAAK.','..KKAAAAAAAAKK..','....KAAKKAAK....','..KKKAAAAAAKKK..','.KAAAKAAAAKAAAK.','KAAK.KAAAAK.KAAK','.KK..KAAKKAAK.KK','.....KAAK.KAAK..','....KAAAK.KAAAK.','...KKKKK..KKKKK.'],
   beam: [ // Agent Raka: floating obelisk with one giant eye
     '.......KKKK.......','......KAAAAK......','.....KAAAAAAK.....','....KAAAAAAAAK....',
     '....KAAKKKKAAK....','...KAAKWWWWKAAK...','...KAKWWEEWWKAK...','...KAKWWWWWWKAK...',
@@ -5301,8 +5433,16 @@ function drawPowerup(p) {
   const def = POWERUPS[p.type];
   if (!def) return;
   if (p.life < 4 && Math.floor(globalT * 6) % 2 === 0) return;
-  const bob = Math.sin(p.t) * 5;
-  ctx.save(); ctx.translate(px(p.x), px(p.y + bob));
+  const bob = Math.sin(p.t * 2.2) * 9;
+  const pulse = 1 + Math.sin(globalT * 3.4 + p.t) * 0.07;
+  ctx.save(); ctx.translate(px(p.x), px(p.y + bob)); ctx.scale(pulse, pulse);
+  // orbiting pixel sparkles + rotating dashed halo: alive in the void
+  for (let i = 0; i < 6; i++) { const a = globalT * 2.4 + i / 6 * TAU + p.t;
+    ctx.fillStyle = i % 2 ? '#ffffff' : def.color;
+    ctx.fillRect(px(Math.cos(a) * 52) - 3, px(Math.sin(a) * 40) - 3, 6, 6); }
+  ctx.strokeStyle = def.color; ctx.globalAlpha = 0.55; ctx.lineWidth = 3;
+  ctx.setLineDash([10, 8]); ctx.lineDashOffset = -globalT * 40;
+  ctx.strokeRect(-48, -48, 96, 96); ctx.setLineDash([]); ctx.globalAlpha = 1;
   ctx.globalAlpha = 0.35;
   ctx.fillStyle = def.color;
   ctx.fillRect(-42, -42, 84, 84);
@@ -5319,7 +5459,7 @@ function drawPowerup(p) {
     ctx.strokeRect(-pu, -pu, pu * 2, pu * 2); }
   const spr = cachedSprite('icon:' + p.type, ICON_MAPS[p.type] || ICON_MAPS.chest,
     { K: '#14101f', A: def.color, W: '#ffffff', D: '#ffd166' }, false);
-  ctx.imageSmoothingEnabled = false; ctx.drawImage(spr, -28, -28, 56, 56); // v14: bigger pickup
+  ctx.imageSmoothingEnabled = false; const ib = Math.sin(globalT * 4 + p.t) * 4; ctx.drawImage(spr, -28, -28 + ib, 56, 56);
   if (p.type !== 'chest') { ctx.fillStyle = def.color; ctx.font = 'bold 12px monospace';
     ctx.textAlign = 'center'; ctx.fillText(def.name.replace(/!$/, ''), 0, 54); }
   ctx.restore();
@@ -6105,6 +6245,7 @@ function evaluateAchievements() {
   if ((meta.bestTier||0)>=8 && !meta.unlocked.umbra) meta.unlocked.umbra=true;
   if (meta.bestTime>=900 && !meta.unlocked.oracle) meta.unlocked.oracle=true;
   if ((meta.bossesTotal||0)>=15 && !meta.unlocked.eclipse) meta.unlocked.eclipse=true;
+  if ((meta.bestLevel||0)>=500) for (const id of ['aurelion','nyxar','chronarch']) meta.unlocked[id]=true;
   saveMeta();
   if (fresh.length && typeof toast === 'function') {
     toast('🏆 ' + fresh[0].name + '  +' + (fresh[0].reward || 0) + ' 🪙', '#ffd166');
@@ -6854,4 +6995,4 @@ window.__VOIDBORN_TEST__ = { startRun, update, get run(){return run;}, get playe
   get bullets(){return bullets;}, updateEnemyAbilities, fireEnemyAbility, drawEnemyGear, get particles(){return particles;}, tryDash, useAbility,
   applyPowerup, dropPowerup, spawnVoidChest, get powerups(){return powerups;}, get chestCardsLeft(){return chestCardsLeft;}, openLevelUp, gainXp, get telegraphs(){return telegraphs;}, setState(v){state=v;},
   identity, ensureIdentity, Poki, CG, setPlatformUsers(p,c){pokiUser=p;cgUser=c;}, finalizeRun, computeScore, heroSprite, enemyPxSprite,   BOSSES, hurtPlayer, SPELLS, grantSpell, castSpell, dropSpell, get ebullets(){return ebullets;}, get spellPickups(){return spellPickups;},
-  ENEMY_TYPES, ENEMY_MAPS, ENEMY_WINDOW, TIERS, tierDef, pickType, fmtTopPct, percentileLine, ownPercentiles, renderLeaderboard, HERO_MAP, ICON_MAPS, tileSprite, VIEW_SCALE, pixelIconUrl, COSTUMES, COSTUME_SLOTS, RARITIES, LEGENDARY_FEATS, legendaryProgress, evaluateLegendary, buyCostume, equipCostume, equippedCostume, renderCostumes, openCostumes, get meta(){return meta;}, get pendingLevels(){return pendingLevels;}, finishRun, powerUnlocked, evaluateAchievements, renderAchievements, achProgress, ACH_CATEGORIES, clonePos, downloadScoreCard, challengeLink, copyChallenge, ensureQuests, questDef, claimLoginStreak, addCoins, PIXEL_W, PIXEL_H, SHRINE_KINDS, killEnemy, get lowFx(){return lowFx;} };
+  ENEMY_TYPES, ENEMY_MAPS, ENEMY_WINDOW, TIERS, tierDef, pickType, fmtTopPct, percentileLine, ownPercentiles, renderLeaderboard, HERO_MAP, ICON_MAPS, tileSprite, VIEW_SCALE, pixelIconUrl, COSTUMES, COSTUME_SLOTS, RARITIES, LEGENDARY_FEATS, legendaryProgress, evaluateLegendary, buyCostume, equipCostume, equippedCostume, renderCostumes, openCostumes, get meta(){return meta;}, get pendingLevels(){return pendingLevels;}, finishRun, powerUnlocked, evaluateAchievements, renderAchievements, achProgress, ACH_CATEGORIES, clonePos, downloadScoreCard, challengeLink, copyChallenge, ensureQuests, questDef, claimLoginStreak, addCoins, PIXEL_W, PIXEL_H, SHRINE_KINDS, killEnemy, get lowFx(){return lowFx;}, CHARACTERS, BOSSES, BUILD_STAMP };
