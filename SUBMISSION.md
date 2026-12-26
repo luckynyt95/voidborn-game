@@ -81,7 +81,11 @@ stretch goal after the game proves itself elsewhere.
 
 - [ ] Apply via Poki for Developers; they review and select games manually.
 - [ ] **Poki SDK is required** for accepted games (ads, analytics,
-      gameplay events) — integration happens with their team after acceptance.
+      gameplay events). Already integrated guarded in `game.js`
+      (`Poki.init/gameplayStart/gameplayStop`, `getUser()` for leaderboard
+      username); `bonk-the-void-poki.zip` ships only the Poki SDK script.
+      User Accounts must be enabled for the game or `getUser()` throws and
+      everyone falls back to `Guest#XXXX`.
 - [ ] **Web exclusivity warning**: Poki typically requires the web version
       to be exclusive to Poki. Publishing on CrazyGames/itch first may
       conflict with a Poki deal — decide the order deliberately. If Poki is
@@ -89,10 +93,20 @@ stretch goal after the game proves itself elsewhere.
       priority, accept that Poki may pass.
 - [ ] Thumbnail: square, **no text** (`poki-thumbnail-1024.png` prepared) —
       Poki renders the title itself.
-- [ ] **External requests are blocked** in Poki's environment: the Firebase
-      leaderboard will NOT work there as-is. It would need to be removed,
-      replaced with Poki's systems, or covered by a specific agreement with
-      Poki. Do not ship a build that silently fails or spams blocked calls.
+- [ ] **External requests / CSP:** Poki blocks external requests by
+      default. Externally hosted leaderboards are a possible exception,
+      reviewed case by case: request approval in Poki for Developers →
+      game → **Settings → CSP** for the exact endpoint
+      `https://firestore.googleapis.com` (Firebase leaderboard read/write),
+      explain it stores username/guest-ID + score only, provide a hosted
+      privacy-policy URL linked in-game, then re-upload the build. Until
+      CSP approval lands, leaderboard calls fail cleanly and scores queue
+      locally — the game itself plays normally. Google Analytics-style
+      Google products cannot be approved; a leaderboard service is the
+      exception category to ask under. No own server is required; one
+      would only be needed for Poki token verification (`getToken()` +
+      team API key) to get the persistent `user_id` instead of keying by
+      username.
 - [ ] Quality bar is high: instant load, polished onboarding, no dead ends,
       strong retention. No approval is promised at any stage.
 
@@ -144,8 +158,10 @@ Full steps in `android/ANDROID.md`. Summary:
 
 ## Leaderboard scaling (lakhs of players)
 
-Identity is the leaderboard name (CrazyGames SDK account on that portal):
-one Firestore doc per name, `scores/n_<NAME>` (or `scores/cg_<userId>`).
+Identity is the platform account (Poki username / CrazyGames userId) or a
+persistent anonymous guest ID (`Guest#XXXX`): one Firestore doc per
+identity, `scores/p_<username>_<hash>` / `scores/cg_<userId>` /
+`scores/g_<guestUUID>`.
 Submission is **automatic at death** — there is no submit button. A write
 happens only when a run beats that name's stored best; otherwise nothing
 is written. Failed/offline submissions queue in localStorage and retry
@@ -186,8 +202,9 @@ Firestore setup notes:
   create/update only when the doc ID equals the `playerId` field and the
   score is 0–10,000,000; delete denied. Full rules text is in
   `README.md` ("Leaderboard mechanism + Firestore rules"). Name-keyed
-  docs mean anyone can submit under any name — that is the accepted
-  tradeoff of no-login identity; the score cap in rules is the only
+  docs mean anyone can submit under any identity — that is the accepted
+  tradeoff of no-server identity (token verification would fix it); the
+  score cap in rules is the only
   anti-cheat, so watch for abuse before featuring the board anywhere.
 - **Quota watch:** Spark free tier read/write quotas are the real ceiling
   at lakh scale, not query shape. If daily reads approach quota, raise

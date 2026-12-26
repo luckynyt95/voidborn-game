@@ -263,34 +263,72 @@ function ensureIdentity() {
   return meta;
 }
 let cgUser = null; // CrazyGames account identity when available
-// Leaderboard identity is simply the name: one entry per name. A different
-// name is a different entry; changing name never renames an old entry.
-// On CrazyGames the SDK account is the identity instead.
+let pokiUser = null; // Poki account identity when available
+// Leaderboard identity comes from the platform account when signed in.
+// Poki's browser SDK exposes username/avatar only; its persistent user_id
+// requires backend JWT verification (team API key), so the no-server build
+// keys the Firestore doc by the unique Poki username. CrazyGames exposes a
+// stable userId in-browser, so its doc is keyed by that. Guests everywhere
+// get a persistent anonymous device ID and display as Guest#XXXX — no name
+// entry anywhere.
+function displayName(raw, fallback) {
+  let name = String(raw || fallback || 'PLAYER').trim().slice(0, 16) || 'PLAYER';
+  const squashed = name.toLowerCase().replace(/[^a-z]/g, '');
+  // PROFANITY is declared with the leaderboard code below (const, TDZ-safe
+  // here because identity() only runs after boot).
+  try { for (const bad of PROFANITY) if (squashed.includes(bad)) return 'PLAYER'; } catch (e) {}
+  return name.replace(/[<>&"']/g, '') || 'PLAYER';
+}
+function guestIdentity() {
+  ensureIdentity();
+  const code = String(meta.playerCode || 'XXXX').slice(0, 4).toUpperCase();
+  const key = 'g_' + String(meta.playerId).replace(/[^A-Za-z0-9]/g, '').slice(0, 56);
+  return { playerId: key, playerCode: code, key, name: 'Guest#' + code, source: 'guest' };
+}
+function identity() {
+  const host = (typeof location !== 'undefined' && location.hostname) || '';
+  const onPoki = /poki/i.test(host) || (window.PokiSDK && !window.CrazyGames);
+  if (onPoki && pokiUser && pokiUser.username) {
+    const uname = displayName(pokiUser.username);
+    const slug = uname.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) || 'PLAYER';
+    const key = 'p_' + slug + '_' + hashStr(uname.toLowerCase()).toString(36);
+    return { playerId: key, playerCode: '', key, name: uname, source: 'poki',
+             avatarUrl: pokiUser.avatarUrl || '' };
+  }
+  if (cgUser && (cgUser.username || cgUser.userId)) {
+    const key = 'cg_' + String(cgUser.userId || displayName(cgUser.username))
+      .replace(/[^A-Za-z0-9_-]/g, '').slice(0, 56);
+    return { playerId: key, playerCode: '', key,
+             name: displayName(cgUser.username, 'PLAYER'),
+             source: 'crazygames', avatarUrl: cgUser.profilePictureUrl || '' };
+  }
+  if (!onPoki && pokiUser && pokiUser.username) {
+    const uname = displayName(pokiUser.username);
+    const slug = uname.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) || 'PLAYER';
+    const key = 'p_' + slug + '_' + hashStr(uname.toLowerCase()).toString(36);
+    return { playerId: key, playerCode: '', key, name: uname, source: 'poki',
+             avatarUrl: pokiUser.avatarUrl || '' };
+  }
+  return guestIdentity();
+}
 function nameKey(name) {
   const n = cleanName(name).replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'YOU';
   return 'n_' + n.slice(0, 40);
-}
-function identity() {
-  if (cgUser && (cgUser.username || cgUser.userId)) {
-    const key = 'cg_' + String(cgUser.userId || cleanName(cgUser.username))
-      .replace(/[^A-Za-z0-9_-]/g, '').slice(0, 56);
-    return { playerId: key, playerCode: '', key,
-             name: cleanName(cgUser.username || meta.playerName || 'YOU'),
-             source: 'crazygames' };
-  }
-  const name = cleanName(meta.playerName || 'YOU');
-  const key = nameKey(name);
-  return { playerId: key, playerCode: '', key, name, source: 'guest' };
 }
 // Entry key: stored key wins; legacy queued entries (UUID playerId) submit
 // under the name they were recorded with, leaving old docs untouched.
 function entryKey(entry) {
   const pid = String((entry && (entry.key || entry.playerId)) || '');
-  if (pid.startsWith('n_') || pid.startsWith('cg_')) return pid.slice(0, 64);
+  if (/^(n_|cg_|p_|g_)/.test(pid)) return pid.slice(0, 64);
   if (entry && entry.name) return nameKey(entry.name);
   return identity().key;
 }
-
+function refreshIdentityUI() {
+  try { renderProfile(); } catch (e) {}
+  try { renderMenuLeaderboard(); } catch (e) {}
+  const el = $('end-identity');
+  if (el) el.textContent = 'Leaderboard: ' + identity().name;
+}
 const SHOP = [
   { id: 'vit',   icon: '❤️', name: 'Void Heart',   desc: '+15 max HP every run',        max: 5, base: 250 },
   { id: 'pow',   icon: '💥', name: 'Dark Power',   desc: '+8% damage every run',        max: 5, base: 300 },
@@ -862,8 +900,10 @@ const CG = {
           this.ready = true;
           try { // CrazyGames account identity for leaderboard, if signed in
             const u = this.sdk.user && this.sdk.user.getUser && this.sdk.user.getUser();
-            if (u && u.then) u.then(v => { if (v) cgUser = v; }).catch(() => {});
-            else if (u) cgUser = u;
+            if (u && u.then) u.then(v => { cgUser = v || null; refreshIdentityUI(); }).catch(() => {});
+            else if (u) { cgUser = u; refreshIdentityUI(); }
+            if (this.sdk.user && this.sdk.user.addAuthListener)
+              this.sdk.user.addAuthListener(v => { cgUser = v || null; refreshIdentityUI(); });
           } catch (e) {}
           try { this.sdk.game && this.sdk.game.loadingFinished && this.sdk.game.loadingFinished(); } catch (e) {}
         };
@@ -872,12 +912,12 @@ const CG = {
     } catch (e) { this.sdk = null; }
   },
   gameplayStart() {
-    try { if (window.PokiSDK && window.PokiSDK.gameplayStart) window.PokiSDK.gameplayStart(); } catch (e) {}
+    Poki.gameplayStart();
     if (!this.sdk || !this.ready || this.playing) return;
     try { this.sdk.game.gameplayStart(); this.playing = true; } catch (e) {}
   },
   gameplayStop() {
-    try { if (window.PokiSDK && window.PokiSDK.gameplayStop) window.PokiSDK.gameplayStop(); } catch (e) {}
+    Poki.gameplayStop();
     if (!this.sdk || !this.ready || !this.playing) return;
     try { this.sdk.game.gameplayStop(); this.playing = false; } catch (e) {}
   },
@@ -928,9 +968,47 @@ const CG = {
   }
 };
 
+// ---------------- Poki SDK (guarded; standalone-safe) ----------------
+// Signed-in Poki players appear on the leaderboard under their Poki
+// username automatically. getUser() returns null for guests and throws if
+// User Accounts is not enabled for the game — both fall back to Guest#XXXX.
+// No login prompt is forced. Firebase leaderboard calls from Poki need CSP
+// approval (Settings -> CSP in Poki for Developers) for
+// firestore.googleapis.com; until approved they fail cleanly and scores
+// queue locally.
+const Poki = {
+  ready: false, playing: false,
+  init() {
+    try {
+      if (!window.PokiSDK || !window.PokiSDK.init) return;
+      const done = () => {
+        this.ready = true;
+        try { window.PokiSDK.gameLoadingFinished && window.PokiSDK.gameLoadingFinished(); } catch (e) {}
+        try {
+          const u = window.PokiSDK.getUser && window.PokiSDK.getUser();
+          if (u && u.then) u.then(v => { pokiUser = v || null; refreshIdentityUI(); }).catch(() => {});
+          else if (u) { pokiUser = u; refreshIdentityUI(); }
+        } catch (e) { /* accounts not enabled / opted out -> guest */ }
+      };
+      const p = window.PokiSDK.init();
+      if (p && p.then) p.then(done).catch(done); else done();
+    } catch (e) {}
+  },
+  gameplayStart() {
+    if (this.playing) return;
+    try { if (window.PokiSDK && window.PokiSDK.gameplayStart) { window.PokiSDK.gameplayStart(); this.playing = true; } } catch (e) {}
+  },
+  gameplayStop() {
+    if (!this.playing) return;
+    Poki.gameplayStop();
+    this.playing = false;
+  },
+};
+
 // ---------------- Platform leaderboard adapters (all guarded) ----------------
-// Reality check: CrazyGames = invite-only global board (portal-drawn, no
-// read API). Poki = no public leaderboard API (local board only).
+// Reality check: CrazyGames' own board is invite-only (portal-drawn, no
+// read API); Poki has no leaderboard API. Both use our Firebase board with
+// platform-account identity (username/userId) or Guest#XXXX.
 // GameDistribution / Y8 / Newgrounds = score hooks only if their SDK object
 // is present (and, for Y8/Newgrounds, a board id is configured above).
 // itch.io = local board only. We never fake global entries anywhere.
@@ -964,7 +1042,7 @@ async function submitScoreEverywhere(score) {
       }
     }
   } catch (e) {}
-  // Poki + itch.io: no public leaderboard submission API — local board only.
+  // Poki + itch.io: Firebase board (Poki needs CSP approval for it).
   return results;
 }
 
@@ -1020,7 +1098,7 @@ const GlobalBoard = {
   fieldsFor(entry) {
     const idn = identity();
     return {
-      name: { stringValue: cleanName(entry.name || idn.name) },
+      name: { stringValue: displayName(entry.name || idn.name) },
       playerId: { stringValue: entryKey(entry) },
       playerCode: { stringValue: '' },
       hero: { stringValue: String(entry.hero || entry.ship || '') },
@@ -1051,7 +1129,7 @@ const GlobalBoard = {
              bosses: num('bosses'), date: str('date') };
   },
   async upsertBest(entry, collection) {
-    // ONE entry per name (or CrazyGames account): doc ID = entry key.
+    // ONE entry per identity (platform account or guest ID): doc ID = key.
     // Only overwrite when the new score beats that entry's stored best.
     const docId = this.docIdFor(entry);
     meta.lbBest = meta.lbBest || {};
@@ -1089,7 +1167,7 @@ const GlobalBoard = {
       return { ok: false, error: this.lastError };
     }
   },
-  async syncName() { /* no-op: changing name never renames an old entry */ },
+  async syncName() { /* no-op: identity is platform/guest, no renaming */ },
   // Back-compat: queue + attempt immediately, resolves {ok,error}.
   async submit(entry) {
     this.enqueue(entry);
@@ -1123,7 +1201,7 @@ const GlobalBoard = {
       const str = k => (f[k] && f[k].stringValue) || '';
       rows.push({
         docId: (item.document.name || '').split('/').pop(),
-        name: cleanName(str('name')), playerId: str('playerId'),
+        name: displayName(str('name')), playerId: str('playerId'),
         playerCode: str('playerCode'), hero: str('hero') || str('ship'), heroName: str('heroName') || str('shipName'),
         score: num('score'), time: num('time'), kills: num('kills'),
         level: num('level'), tier: num('tier'), bosses: num('bosses'),
@@ -1142,10 +1220,10 @@ const GlobalBoard = {
     return this.parseDocs(await res.json());
   },
   dedupe(rows) {
-    // One row per name: legacy UUID docs merge with the name-keyed doc.
+    // One row per identity; legacy UUID/name docs merge by name.
     const byPlayer = new Map();
     for (const r of rows) {
-      const key = String(r.playerId || '').startsWith('cg_') ? r.playerId : nameKey(r.name);
+      const key = /^(cg_|p_|g_)/.test(String(r.playerId || '')) ? r.playerId : nameKey(r.name);
       const prev = byPlayer.get(key);
       if (!prev || r.score > prev.score) byPlayer.set(key, r);
     }
@@ -5781,7 +5859,11 @@ function updateHud(force) {
 }
 function renderProfile() {
   const nameEl = $('menu-name');
-  if (nameEl && document.activeElement !== nameEl) nameEl.value = meta.playerName || 'YOU';
+  if (nameEl) { const idn = identity();
+    nameEl.textContent = idn.name;
+    const src = $('menu-name-source');
+    if (src) src.textContent = idn.source === 'poki' ? 'POKI ACCOUNT'
+      : idn.source === 'crazygames' ? 'CRAZYGAMES ACCOUNT' : 'GUEST'; }
   const st = $('profile-stats');
   if (st) {
     const ach = Object.keys(meta.achievements || {}).filter(k => meta.achievements[k]).length;
@@ -5818,9 +5900,12 @@ function refreshMenuMeta() { renderCharacters(); renderProfile(); renderQuests()
 let menuLbSeq = 0;
 function isMyRow(e, idn) {
   if (e.playerId && e.playerId === idn.playerId) return true;
-  // Legacy pre-name-key doc: mine only while it carries my current name.
-  return idn.source === 'guest' && cleanName(e.name) === idn.name &&
-    !String(e.playerId || '').startsWith('cg_');
+  // Legacy named doc from before guest IDs: mine if it carries the old
+  // custom name saved on this device (display only; new scores use g_ key).
+  const legacy = cleanName(meta.playerName || '');
+  return idn.source === 'guest' && legacy && legacy !== 'YOU' &&
+    cleanName(e.name) === legacy &&
+    !/^(cg_|p_|g_)/.test(String(e.playerId || ''));
 }
 function menuLbRowsHtml(rows, emptyMsg) {
   if (!rows.length) return '<div class="menu-lb-empty">' + emptyMsg + '</div>';
@@ -6237,7 +6322,7 @@ function finishRunInner() {
     if (f < 1 && state === 'end') requestAnimationFrame(tickCount);
   };
   requestAnimationFrame(tickCount);
-  $('player-name').value = meta.playerName || 'YOU';
+  { const ei = $('end-identity'); if (ei) ei.textContent = 'Leaderboard: ' + identity().name; }
   const isBest = run.score >= (meta.bestScore || 0) && run.t > 20;
   $('end-stats').innerHTML =
     '<span>Time survived</span><span class="v">' + fmtTime(run.t) + ' <em>(' + (Math.floor(run.t) * 10).toLocaleString() + ')</em></span>' +
@@ -6572,19 +6657,6 @@ function openLeaderboard(from) {
   renderLeaderboard();
   showOnly('leaderboard');
 }
-function savePlayerName(fromMenu) {
-  const src = fromMenu ? $('menu-name') : $('player-name');
-  const raw = ((src && src.value) || '').trim().toUpperCase().slice(0, 14);
-  meta.playerName = cleanName(raw);
-  if ($('player-name')) $('player-name').value = meta.playerName;
-  if ($('menu-name')) $('menu-name').value = meta.playerName;
-  // New name = new leaderboard entry from the next run. Previous entries
-  // (including this run's and queued scores) keep their recorded name.
-  saveMeta();
-  renderProfile();
-  renderMenuLeaderboard();
-  toast('NAME SAVED: ' + meta.playerName, '#2dd4bf');
-}
 // ---------------- Viral hooks: share card + challenge link ----------------
 function challengeLink() {
   const seed = run && run.seed !== undefined ? run.seed : Math.floor(Math.random() * 4294967295);
@@ -6609,7 +6681,7 @@ function downloadScoreCard() {
   x.font = 'bold 92px "Courier New", monospace'; x.fillText('BONK', 540, 190);
   x.fillStyle = '#ff4757'; x.fillText('THE VOID', 540, 292);
   x.fillStyle = '#8b85b3'; x.font = 'bold 34px "Courier New", monospace';
-  x.fillText((meta.playerName || 'YOU') + '  •  ' + heroOf(run.character).name, 540, 372);
+  x.fillText(identity().name + '  •  ' + heroOf(run.character).name, 540, 372);
   x.fillStyle = '#ffd166'; x.font = 'bold 150px "Courier New", monospace';
   x.fillText(computeScore().toLocaleString(), 540, 560);
   x.fillStyle = '#7ef0d4'; x.font = 'bold 40px "Courier New", monospace'; x.fillText('SCORE', 540, 622);
@@ -6667,23 +6739,10 @@ on('btn-lb-back', () => {
   if (lbReturnTo === 'end' && state === 'end') showOnly('end');
   else { refreshMenuMeta(); showOnly('menu'); }
 });
-on('btn-save-name', () => savePlayerName(false));
 const heroFilterEl = $('lb-hero-filter');
 if (heroFilterEl) heroFilterEl.addEventListener('change', () => { if (lbTab === 'hero') renderLeaderboard(); });
-const menuNameEl = $('menu-name');
-if (menuNameEl) {
-  menuNameEl.addEventListener('keydown', e => {
-    e.stopPropagation();
-    if (e.key === 'Enter') savePlayerName(true);
-  });
-  menuNameEl.addEventListener('blur', () => savePlayerName(true));
-}
 document.querySelectorAll('.lb-tab').forEach(t =>
   t.addEventListener('click', () => { AudioSys.init(); lbTab = t.dataset.tab; renderLeaderboard(); }));
-$('player-name').addEventListener('keydown', e => {
-  e.stopPropagation();
-  if (e.key === 'Enter') savePlayerName();
-});
 $('volume').value = Math.round(meta.volume * 100);
 $('volume').addEventListener('input', e => { AudioSys.init(); AudioSys.setVolume(e.target.value / 100); });
 window.addEventListener('beforeunload', () => { if (run && !run.finalized && run.t >= 5) finalizeRun(); });
@@ -6779,6 +6838,7 @@ AudioSys.setMuted(AudioSys.muted);
 refreshMenuMeta();
 showOnly('menu');
 CG.init();
+Poki.init();
 // Retry any scores queued offline last session, then refresh the left panel.
 GlobalBoard.processQueue().then(() => renderMenuLeaderboard()).catch(() => {});
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) &&
@@ -6793,5 +6853,5 @@ window.__VOIDBORN_TEST__ = { startRun, update, get run(){return run;}, get playe
   EVOLUTIONS, ACHIEVEMENTS, CHARACTERS, MUTATORS, POWERUPS, UPGRADES, FALLBACK_CARDS, drawCostumeItem, drawHeroPreview, GlobalBoard, render, spawnEnemy,
   get bullets(){return bullets;}, updateEnemyAbilities, fireEnemyAbility, drawEnemyGear, get particles(){return particles;}, tryDash, useAbility,
   applyPowerup, dropPowerup, spawnVoidChest, get powerups(){return powerups;}, get chestCardsLeft(){return chestCardsLeft;}, openLevelUp, gainXp, get telegraphs(){return telegraphs;}, setState(v){state=v;},
-  identity, ensureIdentity, finalizeRun, computeScore, heroSprite, enemyPxSprite,   BOSSES, hurtPlayer, SPELLS, grantSpell, castSpell, dropSpell, get ebullets(){return ebullets;}, get spellPickups(){return spellPickups;},
+  identity, ensureIdentity, Poki, CG, setPlatformUsers(p,c){pokiUser=p;cgUser=c;}, finalizeRun, computeScore, heroSprite, enemyPxSprite,   BOSSES, hurtPlayer, SPELLS, grantSpell, castSpell, dropSpell, get ebullets(){return ebullets;}, get spellPickups(){return spellPickups;},
   ENEMY_TYPES, ENEMY_MAPS, ENEMY_WINDOW, TIERS, tierDef, pickType, fmtTopPct, percentileLine, ownPercentiles, renderLeaderboard, HERO_MAP, ICON_MAPS, tileSprite, VIEW_SCALE, pixelIconUrl, COSTUMES, COSTUME_SLOTS, RARITIES, LEGENDARY_FEATS, legendaryProgress, evaluateLegendary, buyCostume, equipCostume, equippedCostume, renderCostumes, openCostumes, get meta(){return meta;}, get pendingLevels(){return pendingLevels;}, finishRun, powerUnlocked, evaluateAchievements, renderAchievements, achProgress, ACH_CATEGORIES, clonePos, downloadScoreCard, challengeLink, copyChallenge, ensureQuests, questDef, claimLoginStreak, addCoins, PIXEL_W, PIXEL_H, SHRINE_KINDS, killEnemy, get lowFx(){return lowFx;} };

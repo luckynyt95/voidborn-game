@@ -8,9 +8,12 @@
 <meta name="theme-color" content="#0d0a1a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="style.css">
-<!-- CrazyGames SDK v3: optional at runtime. The game is fully playable
-     standalone/offline when this script is absent or blocked. -->
+<link rel="stylesheet" href="style.css?v=11">
+<!-- Platform SDKs: optional at runtime, guarded in game.js. Signed-in
+     Poki/CrazyGames players appear on the leaderboard under their platform
+     username automatically; guests play as Guest#XXXX. Portal packages
+     ship only their own SDK script (see SUBMISSION.md). -->
+<script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script>
 <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
 </head>
 <body>
@@ -62,8 +65,9 @@
         <h1 class="logo">BONK <span>THE VOID</span></h1>
         <div id="profile-card">
           <div id="profile-main">
-            <label for="menu-name">PLAYER</label>
-            <input id="menu-name" type="text" maxlength="14" value="YOU" autocomplete="off" spellcheck="false">
+            <span class="profile-label">PLAYER</span>
+            <span id="menu-name">Guest#XXXX</span>
+            <span id="menu-name-source">GUEST</span>
           </div>
           <div id="profile-stats"></div>
         </div>
@@ -165,11 +169,7 @@
         <div id="end-score-label">SCORE</div>
         <div id="end-score">0</div>
         <div id="end-rank">Submitting score…</div>
-        <div id="name-entry">
-          <label for="player-name">Leaderboard name</label>
-          <input id="player-name" type="text" maxlength="14" value="YOU" autocomplete="off" spellcheck="false">
-          <button id="btn-save-name" class="small-btn">SAVE</button>
-        </div>
+        <div id="name-entry"><span id="end-identity">Leaderboard: Guest#XXXX</span></div>
         <div id="end-stats"></div>
         <div class="menu-buttons">
           <button id="btn-revive" class="big-btn revive hidden">▶ WATCH AD — REVIVE AT 50% HP</button>
@@ -223,6 +223,6 @@
     </div>
   </div>
 </div>
-<script src="game.js"></script>
+<script src="game.js?v=11"></script>
 </body>
 </html>

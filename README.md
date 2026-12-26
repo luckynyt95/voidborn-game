@@ -161,10 +161,11 @@ the single-file `BONK-THE-VOID-play.html` playtest build, or serve the folder:
   are **queued in localStorage first**, so an offline run is never lost:
   the queue retries automatically on launch/menu and the end screen
   shows the exact submit status and rank.
-- **Identity is just your name, no password:** one leaderboard entry per
-  name. Set your name on the menu profile card (editable) — a different
-  name is a separate entry, and changing name never renames an old entry.
-  On CrazyGames, the SDK account is used automatically when available.
+- **Platform identity, no name entry:** signed-in Poki players appear
+  under their Poki username and signed-in CrazyGames players under their
+  CrazyGames username automatically (SDK `getUser()`). Guests everywhere
+  get a persistent anonymous device ID and appear as `Guest#XXXX` — there
+  is no name-typing anywhere. One leaderboard entry per identity.
 - **Profile card:** name, best score, total runs / kills / bosses,
   achievements.
 - **Top-% standing:** menu, leaderboard and end screen show your
@@ -174,14 +175,21 @@ the single-file `BONK-THE-VOID-play.html` playtest build, or serve the folder:
   rank / player / score / time / kills / level / hero / date columns,
   your row highlighted and pinned if it falls outside the shown top rows.
 - Backend: Firebase Firestore (`voidborn-game-4d3ee`, Spark free tier),
-  public read + create-only score documents. CrazyGames' own leaderboard
-  is invite-only per game; the submit hook activates when a portal
-  encryption key is configured (`CG_LEADERBOARD_KEY` in `game.js`).
+  public read + score documents. **No own server is needed** for this
+  leaderboard: the browser talks straight to Firestore. A server would
+  only be needed to verify platform auth tokens (Poki `getToken()` /
+  CrazyGames `getUserToken()`) for cheat-proof identity — Poki's
+  persistent `user_id` is only available that way (team API key from the
+  account manager), so the no-server build keys Poki entries by username
+  and CrazyGames entries by the in-browser `userId`. CrazyGames' own
+  leaderboard is invite-only per game; its submit hook activates when a
+  portal encryption key is configured (`CG_LEADERBOARD_KEY` in `game.js`).
 
 ## Packaging
 
 - `bonk-the-void-crazygames.zip` — portal upload build (game files at zip root).
-- `bonk-the-void-itch.zip` — itch.io HTML5 upload build.
+- `bonk-the-void-itch.zip` — itch.io HTML5 upload build (no portal SDK).
+- `bonk-the-void-poki.zip` — Poki build (Poki SDK only).
 - `BONK-THE-VOID-play.html` — single-file playtest (CrazyGames SDK stripped).
   Do not submit this file to portals.
 - PWA: `manifest.webmanifest` + `sw.js` + icons (offline app shell;
@@ -198,8 +206,9 @@ The game is not submitted to or approved by any portal yet.
 
 ## Leaderboard mechanism + Firestore rules
 
-One entry per name (CrazyGames account on that portal): the document ID
-in `scores` is `n_<NAME>` (or `cg_<userId>`), stored in the `playerId`
+One entry per identity: the document ID in `scores` is `p_<username>_<hash>`
+(Poki), `cg_<userId>` (CrazyGames) or `g_<guestUUID>` (guest), stored in
+the `playerId`
 field, and the client only PATCHes when a run beats that entry's stored
 best (it fetches its own doc first; a locally confirmed best skips the
 network entirely). The board query is `orderBy score desc, limit 100`
@@ -208,7 +217,8 @@ network entirely). The board query is `orderBy score desc, limit 100`
 Legacy UUID-keyed docs are left
 untouched and merge into the same row by name when displayed. The daily
 board is a separate collection `daily_YYYY-MM-DD`, also one doc per name. The hero board filters the
-best entries client-side. Publish these rules in Firebase Console →
+best entries client-side. Legacy `n_<NAME>` docs from the old name-entry
+build stay on the board untouched. Publish these rules in Firebase Console →
 Firestore → Rules (project `voidborn-game-4d3ee`):
 
 ```
@@ -237,8 +247,9 @@ service cloud.firestore {
 }
 ```
 
-Note: guest identity is device-local (no account), so rules can enforce
-doc/field consistency and score bounds, not true ownership. After
+Note: identity is client-asserted (no token verification without a
+server), so rules can enforce doc/field consistency and score bounds, not
+true ownership. Display names up to 16 chars fit the rules as published. After
 publishing, delete legacy duplicate docs in `scores` once so the board
 starts clean.
 

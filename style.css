@@ -118,7 +118,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
   padding: 10px 12px; margin-bottom: 12px; text-align: left;
 }
 #profile-main { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-#profile-main label { font-size: 12px; font-weight: bold; letter-spacing: 2px; color: #b9b3d9; }
+#profile-main label, #profile-main .profile-label { font-size: 12px; font-weight: bold; letter-spacing: 2px; color: #b9b3d9; }
 #menu-name, #player-name {
   background: #070512; color: #ffd166; border: 3px solid #45455c;
   font-family: inherit; font-size: 15px; font-weight: bold; letter-spacing: 2px;
@@ -657,3 +657,8 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .daily-btn{font-size:19px;padding:16px 20px;border-color:#ffd166;color:#fff7d6;background:#3a2a08;
   box-shadow:0 0 22px rgba(255,209,102,.65),4px 4px 0 #000}
 .daily-btn small{font-size:11px;color:#ffe9a8}
+
+#menu-name { font-weight: bold; letter-spacing: 1px; color: #f3efff; }
+#menu-name-source { font-size: 10px; font-weight: bold; letter-spacing: 2px; color: #2dd4bf;
+  border: 1px solid rgba(45,212,191,.5); border-radius: 999px; padding: 2px 8px; }
+#end-identity { font-size: 13px; font-weight: bold; letter-spacing: 1px; color: #b9b3d9; }
