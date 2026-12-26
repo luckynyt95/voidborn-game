@@ -9,7 +9,7 @@ const VIEW_SCALE = 0.47;                   // v15: zoom in just a little from v1
 const TIER_TIME = 120;                     // tier up every 2:00
 const BOSS_EVERY = 120;                    // named boss every 2:00 (first at 1:30)
 const DASH_TIME = 0.35;                    // fixed-direction dash burst; cooldown is 2s
-const BUILD_STAMP = 'v21-overhaul-2026-12-27';
+const BUILD_STAMP = 'v22-legendary-2026-12-27';
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const dist2 = (ax, ay, bx, by) => { const dx = ax - bx, dy = ay - by; return dx * dx + dy * dy; };
@@ -142,13 +142,13 @@ const CHARACTERS = [
   { id:'eclipse', name:'ECLIPSE', desc:'The final hero. Gravity, nova, ruin.', unlock:'Defeat 15 bosses or 100,000 coins', cost:100000,
     hull:'#111827', accent:'#ffd166', trail:'#a78bfa', power:'EVENT COLLAPSE', powerDesc:'Black hole plus void nova detonation', cd:36,
     bars:{SPD:4,ARM:4,DMG:5,MAG:4} },
-  { id:'aurelion', name:'AURELION', desc:'LEGENDARY — seraph of the first dawn. Six wings of living light.', unlock:'Reach Level 500 in one run', cost:Infinity, legendary:true,
+  { id:'aurelion', name:'AURELION', desc:'LEGENDARY — seraph of the first dawn. Six wings of living light.', unlock:'Reach Level 200 in one run', unlockLevel:200, cost:Infinity, legendary:true,
     hull:'#fff7d6', accent:'#ffd166', trail:'#fde68a', power:'DAWN OF CREATION', powerDesc:'Screen-wide dawn: massive damage, full heal, 5s invulnerable', cd:40,
     bars:{SPD:4,ARM:5,DMG:5,MAG:5} },
-  { id:'nyxar', name:'NYXAR', desc:'LEGENDARY — void god in hero form. The horde orbits him.', unlock:'Reach Level 500 in one run', cost:Infinity, legendary:true,
+  { id:'nyxar', name:'NYXAR', desc:'LEGENDARY — void god in hero form. The horde orbits him.', unlock:'Reach Level 300 in one run', unlockLevel:300, cost:Infinity, legendary:true,
     hull:'#1e1b4b', accent:'#e879f9', trail:'#7c3aed', power:'VOID SINGULARITY', powerDesc:'Colossal black hole devours and crushes everything for 8s', cd:42,
     bars:{SPD:5,ARM:4,DMG:5,MAG:5} },
-  { id:'chronarch', name:'CHRONARCH', desc:'LEGENDARY — keeper of every second. Enemies age, he does not.', unlock:'Reach Level 500 in one run', cost:Infinity, legendary:true,
+  { id:'chronarch', name:'CHRONARCH', desc:'LEGENDARY — keeper of every second. Enemies age, he does not.', unlock:'Reach Level 400 in one run', unlockLevel:400, cost:Infinity, legendary:true,
     hull:'#164e63', accent:'#a5f3fc', trail:'#22d3ee', power:'END OF TIME', powerDesc:'Freeze the horde 6s while you move and fire at triple rate', cd:44,
     bars:{SPD:5,ARM:5,DMG:4,MAG:5} },
 ];
@@ -178,7 +178,7 @@ const EVOLUTIONS = [
   { id:'core', name:'SUPERNOVA CORE', need:['nova','dmg'], desc:'Nova radius and damage greatly increased' },
   { id:'horizon', name:'EVENT HORIZON', need:['magnet','xp'], desc:'XP gains doubled (magnet radius unchanged)' },
 ];
-// 100 achievements. Existing ids/rewards preserved; progress reads the
+// 111 achievements — deliberately much harder (v22). Existing ids/rewards preserved; progress reads the
 // lifetime stats already in meta, so past progress counts immediately.
 const achDef=(id,cat,name,desc,reward,value,target,fmt)=>({id,cat,name,desc,reward,value,target,fmt:fmt||'num',
   test:m=>(value(m)||0)>=target});
@@ -188,57 +188,69 @@ const ACHIEVEMENTS = [
   // Survival (12)
   achDef('first','Survival','First Signal','Finish a run',100,m=>m.runs||m.totalRuns||0,1),
   ...achTiers('Survival','surv_t',['First Minute','Two-Minute Hero','Three-Minute Mark','Seven-Minute Stand','Twelve-Minute Wall','Twenty-Minute Ghost','Twenty-Five-Minute Myth','Half-Hour Legend'],
-    t=>'Survive '+fmtTime(t)+' in one run',150,m=>m.bestTime||0,[60,120,180,420,720,1200,1500,1800],'time'),
-  achDef('surv5','Survival','Five Minutes','Survive 5:00 in one run',500,m=>m.bestTime||0,300,'time'),
-  achDef('surv10','Survival','Ten Minutes','Survive 10:00 in one run',1500,m=>m.bestTime||0,600,'time'),
-  achDef('surv15','Survival','Quarter Hour','Survive 15:00 in one run',4000,m=>m.bestTime||0,900,'time'),
+    t=>'Survive '+fmtTime(t)+' in one run',150,m=>m.bestTime||0,[120,240,360,600,900,1500,2100,2700],'time'),
+  achDef('surv5','Survival','Ten-Minute Trial','Survive 10:00 in one run',500,m=>m.bestTime||0,600,'time'),
+  achDef('surv10','Survival','Quarter-Hour Trial','Survive 15:00 in one run',1500,m=>m.bestTime||0,900,'time'),
+  achDef('surv15','Survival','Twenty-Minute Trial','Survive 20:00 in one run',4000,m=>m.bestTime||0,1200,'time'),
   // Kills (15)
   ...achTiers('Kills','kills_run_',['Warm-Up','First Hundred','Five-Hundred Club','Five-Thousand Fury','Ten-Thousand Storm','Twenty-Thousand Reaper','Thirty-Thousand Cataclysm'],
-    t=>t.toLocaleString()+' kills in one run',100,m=>m.bestKills||0,[50,100,500,5000,10000,20000,30000]),
-  achDef('kills1k','Kills','Void Reaper','1,000 kills in one run',1200,m=>m.bestKills||0,1000),
-  achDef('kills2k','Kills','Horde Breaker','2,000 kills in one run',3500,m=>m.bestKills||0,2000),
+    t=>t.toLocaleString()+' kills in one run',100,m=>m.bestKills||0,[250,500,1000,7500,15000,30000,45000]),
+  achDef('kills1k','Kills','Void Reaper','2,500 kills in one run',1200,m=>m.bestKills||0,2500),
+  achDef('kills2k','Kills','Horde Breaker','5,000 kills in one run',3500,m=>m.bestKills||0,5000),
   ...achTiers('Kills','kills_total_',['Lifetime Thousand','Lifetime Ten Thousand','Lifetime Fifty Thousand','Lifetime Hundred Thousand','Quarter-Million Reaper','Half-Million Legend'],
-    t=>t.toLocaleString()+' kills total',300,m=>m.totalKills||0,[1000,10000,50000,100000,250000,500000]),
+    t=>t.toLocaleString()+' kills total',300,m=>m.totalKills||0,[5000,25000,100000,250000,500000,1000000]),
   // Bosses (15)
   achDef('boss1','Bosses','Boss Down','Defeat a boss',600,m=>Math.max(m.bossesTotal||0,m.totalBosses||0),1),
   ...achTiers('Bosses','boss_total_',['Triple Crown','Boss Decade','Twenty-Five Thrones','Fifty Fallen Giants','Century of Bosses','Two-Hundred-Fifty Bosses'],
-    t=>'Defeat '+t+' bosses total',700,m=>Math.max(m.bossesTotal||0,m.totalBosses||0),[3,10,25,50,100,250]),
-  achDef('boss5','Bosses','Boss Hunter','Defeat 5 bosses total',2000,m=>Math.max(m.bossesTotal||0,m.totalBosses||0),5),
-  achDef('boss15','Bosses','Throne Breaker','Defeat 15 bosses total',8000,m=>Math.max(m.bossesTotal||0,m.totalBosses||0),15),
+    t=>'Defeat '+t+' bosses total',700,m=>Math.max(m.bossesTotal||0,m.totalBosses||0),[5,15,40,75,150,400]),
+  achDef('boss5','Bosses','Boss Hunter','Defeat 10 bosses total',2000,m=>Math.max(m.bossesTotal||0,m.totalBosses||0),10),
+  achDef('boss15','Bosses','Throne Breaker','Defeat 25 bosses total',8000,m=>Math.max(m.bossesTotal||0,m.totalBosses||0),25),
   ...achTiers('Bosses','boss_run_',['Double Boss','Triple Boss','Five-Boss Run','Eight-Boss Run','Twelve-Boss Run'],
-    t=>'Defeat '+t+' bosses in one run',900,m=>m.bestBossesRun||0,[2,3,5,8,12]),
-  achDef('boss_flawless','Bosses','Untouchable','Defeat a boss without taking damage',10000,m=>m.noDamageBoss?1:0,1),
+    t=>'Defeat '+t+' bosses in one run',900,m=>m.bestBossesRun||0,[3,5,8,12,16]),
+  achDef('boss_flawless','Bosses','Untouchable','Defeat 5 bosses without taking damage (lifetime)',10000,m=>m.noDamageBossCount||0,5),
   // Sectors (10)
   ...achTiers('Sectors','sector_',['Sector Two','Sector Four','Sector Six','Sector Ten','Sector Fifteen','Sector Twenty','Sector Thirty','Sector Forty','Sector Fifty'],
-    t=>'Reach Sector '+t,250,m=>m.bestTier||0,[2,4,6,10,15,20,30,40,50]),
-  achDef('sector8','Sectors','Deep Void','Reach Sector 8',3000,m=>m.bestTier||0,8),
+    t=>'Reach Sector '+t,250,m=>m.bestTier||0,[4,6,8,12,20,30,45,60,75]),
+  achDef('sector8','Sectors','Deep Void','Reach Sector 10',3000,m=>m.bestTier||0,10),
   // Mastery (13)
   ...achTiers('Mastery','level_',['Level Five','Level Ten','Level Twenty-Five','Level Fifty','Level Seventy-Five','Level Hundred','Level One-Fifty'],
-    t=>'Reach level '+t+' in one run',200,m=>m.bestLevel||0,[5,10,25,50,75,100,150]),
+    t=>'Reach level '+t+' in one run',200,m=>m.bestLevel||0,[10,25,50,100,150,200,300]),
   ...achTiers('Mastery','score_',['Ten-Thousand Score','Hundred-Thousand Score','Half-Million Score','Million Score','Two-Million Score'],
-    t=>'Score '+t.toLocaleString()+' in one run',300,m=>m.bestScore||0,[10000,100000,500000,1000000,2000000]),
+    t=>'Score '+t.toLocaleString()+' in one run',300,m=>m.bestScore||0,[50000,250000,1000000,2500000,5000000]),
   achDef('evo1','Mastery','Evolution','Evolve a weapon',800,m=>m.evolutionsTotal||0,1),
   // Collection (15)
   ...achTiers('Collection','heroes_',['Second Hero','Four Heroes','Six Heroes','Eight Heroes','Ten Heroes','Full Roster'],
-    t=>'Unlock '+t+' heroes',500,m=>Object.keys(m.unlocked||{}).filter(k=>m.unlocked[k]).length,[2,4,6,8,10,12]),
+    t=>'Unlock '+t+' heroes',500,m=>Object.keys(m.unlocked||{}).filter(k=>m.unlocked[k]).length,[3,5,7,9,11,15]),
   ...achTiers('Collection','powers_',['First Power Unlock','Five Power Unlocks','Ten Power Unlocks','Fifteen Power Unlocks','Complete Power Pool'],
-    t=>'Unlock '+t+' shop power-ups',600,m=>Object.keys(m.powerUnlocks||{}).filter(k=>m.powerUnlocks[k]).length,[1,5,10,15,19]),
+    t=>'Unlock '+t+' shop power-ups',600,m=>Object.keys(m.powerUnlocks||{}).filter(k=>m.powerUnlocks[k]).length,[2,6,12,17,19]),
   ...achTiers('Collection','costumes_',['First Costume','Ten Costumes','Thirty Costumes','Sixty Costumes'],
-    t=>'Own '+t+' costumes',700,m=>Object.keys(m.costumesOwned||{}).filter(k=>m.costumesOwned[k]).length,[1,10,30,60]),
+    t=>'Own '+t+' costumes',700,m=>Object.keys(m.costumesOwned||{}).filter(k=>m.costumesOwned[k]).length,[5,20,50,100]),
   // Wealth (10)
   ...achTiers('Wealth','coins_',['Coin Purse','Coin Vault','Coin Mountain','Coin Empire'],
-    t=>'Hold '+t.toLocaleString()+' coins',250,m=>m.coins||0,[1000,50000,100000,250000]),
-  achDef('rich','Wealth','War Chest','Hold 10,000 coins',1000,m=>m.coins||0,10000),
+    t=>'Hold '+t.toLocaleString()+' coins',250,m=>m.coins||0,[5000,100000,250000,500000]),
+  achDef('rich','Wealth','War Chest','Hold 50,000 coins',1000,m=>m.coins||0,50000),
   ...achTiers('Wealth','shop_',['First Upgrade','Five Shop Ranks','Ten Shop Ranks','Eighteen Shop Ranks','Maxed Workshop'],
-    t=>'Buy '+t+' permanent shop ranks',400,m=>Object.values(m.shop||{}).reduce((a,b)=>a+(b||0),0),[1,5,10,18,28]),
+    t=>'Buy '+t+' permanent shop ranks',400,m=>Object.values(m.shop||{}).reduce((a,b)=>a+(b||0),0),[2,8,15,24,28]),
   // Legends (10)
   ...achTiers('Legends','over_',['Overdrive Minute','Overdrive Five','Overdrive Ten','Overdrive Quarter Hour'],
-    t=>'Survive '+fmtTime(t)+' on Overdrive',600,m=>m.bestOverdrive||0,[60,300,600,900],'time'),
-  achDef('over','Legends','Overdrive','Survive 3:00 on Overdrive',1000,m=>m.bestOverdrive||0,180,'time'),
-  ...achTiers('Legends','streak_',['Two-Day Streak','Three-Day Streak','Seven-Day Streak'],
-    t=>'Log in '+t+' days in a row',500,m=>m.streakDays||0,[2,3,7]),
-  ...achTiers('Legends','evo_total_',['Five Evolutions','Twenty-Five Evolutions'],
-    t=>'Evolve weapons '+t+' times total',1500,m=>m.evolutionsTotal||0,[5,25]),
+    t=>'Survive '+fmtTime(t)+' on Overdrive',600,m=>m.bestOverdrive||0,[120,600,1200,1800],'time'),
+  achDef('over','Legends','Overdrive','Survive 5:00 on Overdrive',1000,m=>m.bestOverdrive||0,300,'time'),
+  ...achTiers('Legends','streak_',['Three-Day Streak','Seven-Day Streak','Fourteen-Day Streak'],
+    t=>'Log in '+t+' days in a row',500,m=>m.streakDays||0,[3,7,14]),
+  ...achTiers('Legends','evo_total_',['Ten Evolutions','Fifty Evolutions'],
+    t=>'Evolve weapons '+t+' times total',1500,m=>m.evolutionsTotal||0,[10,50]),
+  // Extreme (11) — v22
+  achDef('surv_hour','Survival','One-Hour Void','Survive 60:00 in one run',100000,m=>m.bestTime||0,3600,'time'),
+  achDef('kills_75k','Kills','Seventy-Five Thousand','75,000 kills in one run',100000,m=>m.bestKills||0,75000),
+  achDef('kills_2m_total','Kills','Two-Million Reaper','2,000,000 kills total',150000,m=>m.totalKills||0,2000000),
+  achDef('boss_750','Bosses','Seven-Hundred-Fifty Thrones','Defeat 750 bosses total',150000,m=>Math.max(m.bossesTotal||0,m.totalBosses||0),750),
+  achDef('boss_run_20','Bosses','Twenty-Boss Run','Defeat 20 bosses in one run',100000,m=>m.bestBossesRun||0,20),
+  achDef('boss_flawless_25','Bosses','Perfect Throne','Defeat 25 bosses without taking damage (lifetime)',200000,m=>m.noDamageBossCount||0,25),
+  achDef('sector_100','Sectors','Sector One Hundred','Reach Sector 100',200000,m=>m.bestTier||0,100),
+  achDef('level_400','Mastery','Level Four Hundred','Reach level 400 in one run',200000,m=>m.bestLevel||0,400),
+  achDef('score_10m','Mastery','Ten-Million Score','Score 10,000,000 in one run',200000,m=>m.bestScore||0,10000000),
+  achDef('costumes_150','Collection','Costume Vault','Own 150 costumes',150000,m=>Object.keys(m.costumesOwned||{}).filter(k=>m.costumesOwned[k]).length,150),
+  achDef('coins_1m','Wealth','Million-Coin Empire','Hold 1,000,000 coins',150000,m=>m.coins||0,1000000),
 ];
 const ACH_CATEGORIES = [...new Set(ACHIEVEMENTS.map(a=>a.cat))];
 
@@ -357,8 +369,8 @@ const SHOP = [
 const shopLvl = id => meta.shop[id] || 0;
 const shopCost = def => Math.round(def.base * Math.pow(1.75, shopLvl(def.id)));
 
-// ---------------- Costume shop: 120 shiny cosmetics, reward-seeking prices ----------------
-// 8 slots x 15 items (v17: FACE and WEAPON SKIN removed). Cosmetic only.
+// ---------------- Costume shop: 168 shiny cosmetics, reward-seeking prices ----------------
+// 8 slots x 21 items: per slot 5 rare, 4 epic, 3 mythical, 1 legendary. Cosmetic only.
 const COSTUME_SLOTS = [
   { id:'hat', name:'HAT' }, { id:'cape', name:'CAPE' },
   { id:'armor', name:'ARMOR' }, { id:'gloves', name:'GLOVES' }, { id:'boots', name:'BOOTS' },
@@ -385,20 +397,20 @@ const RARITIES = [
   { id:'uncommon', name:'UNCOMMON', color:'#4ade80', base:14000 },
   { id:'rare', name:'RARE', color:'#38bdf8', base:32000 },
   { id:'epic', name:'EPIC', color:'#c084fc', base:75000 },
-  { id:'mythical', name:'MYTHICAL', color:'#ff2d40', base:2500000 },
-  { id:'legendary', name:'LEGENDARY', color:'#ffd166', base:0 }, // NOT buyable: feat unlock only
+  { id:'mythical', name:'MYTHICAL', color:'#e879f9', base:2500000 },
+  { id:'legendary', name:'LEGENDARY', color:'#ff2d40', base:0 }, // NOT buyable: feat unlock only
 ];
 const rarityOf = i => i < 4 ? RARITIES[0] : i < 8 ? RARITIES[1] : i < 11 ? RARITIES[2] : i < 13 ? RARITIES[3] : i < 14 ? RARITIES[4] : RARITIES[5];
 // Legendary feats: near-impossible, one per slot. Progress reads lifetime bests.
 const LEGENDARY_FEATS = {
-  hat:    { label:'Survive 60:00 in one run', goal:3600, cur:()=>meta.bestTime||0, fmt:v=>fmtTime(v)+' / 60:00' },
-  cape:   { label:'1,000,000 total kills', goal:1000000, cur:()=>meta.totalKills||0 },
-  armor:  { label:'Defeat 10 bosses without taking damage (lifetime)', goal:10, cur:()=>meta.noDamageBossCount||0 },
-  gloves: { label:'150,000 kills in one run', goal:150000, cur:()=>meta.bestKills||0 },
-  boots:  { label:'Reach Sector 50 (Lap 5)', goal:50, cur:()=>meta.bestTier||0 },
-  aura:   { label:'Score 10,000,000 in one run', goal:10000000, cur:()=>meta.bestScore||0 },
-  trail:  { label:'Survive 30:00 on Overdrive', goal:1800, cur:()=>meta.bestOverdrive||0, fmt:v=>fmtTime(v)+' / 30:00' },
-  pet:    { label:'Reach Level 500 in one run', goal:500, cur:()=>meta.bestLevel||0 },
+  hat:    { label:'Survive 90:00 in one run', goal:5400, cur:()=>meta.bestTime||0, fmt:v=>fmtTime(v)+' / 90:00' },
+  cape:   { label:'2,500,000 total kills', goal:2500000, cur:()=>meta.totalKills||0 },
+  armor:  { label:'Defeat 25 bosses without taking damage (lifetime)', goal:25, cur:()=>meta.noDamageBossCount||0 },
+  gloves: { label:'250,000 kills in one run', goal:250000, cur:()=>meta.bestKills||0 },
+  boots:  { label:'Reach Sector 75', goal:75, cur:()=>meta.bestTier||0 },
+  aura:   { label:'Score 25,000,000 in one run', goal:25000000, cur:()=>meta.bestScore||0 },
+  trail:  { label:'Survive 45:00 on Overdrive', goal:2700, cur:()=>meta.bestOverdrive||0, fmt:v=>fmtTime(v)+' / 45:00' },
+  pet:    { label:'Reach Level 400 in one run', goal:400, cur:()=>meta.bestLevel||0 },
 };
 function legendaryProgress(it) {
   const f = LEGENDARY_FEATS[it.slot]; if (!f) return null;
@@ -423,6 +435,36 @@ for (const slot of COSTUME_SLOTS) for (let i = 0; i < 15; i++) {
     name: COSTUME_NAMES[slot.id][i], rarity: rar.id, rarityName: rar.name, rarityColor: rar.color,
     color: COSTUME_COLORS[i][0], color2: COSTUME_COLORS[i][1],
     price: rar.id === 'legendary' ? null : Math.round(rar.base * (1 + (i % 3) * 0.4) / 500) * 500 });
+}
+// v22 expansion: +2 rare, +2 epic, +2 mythical per slot (unique names/designs),
+// bringing every section to 5 rare / 4 epic / 3 mythical / 1 legendary.
+const EXTRA_COSTUMES = {
+  hat:['Comet Circlet','Thornwood Crown','Voidglass Diadem','Serpent Crown','Starforge Helm','Crown of the Hollow Sun'],
+  cape:['Comet Cloak','Thorn Mantle','Voidglass Wings','Serpent Shroud','Starforge Cape','Mantle of the Hollow Sun'],
+  armor:['Comet Plate','Thornwood Armor','Voidglass Armor','Serpent Scale','Starforge Armor','Plate of the Hollow Sun'],
+  gloves:['Comet Gauntlets','Thorn Grips','Voidglass Claws','Serpent Fists','Starforge Hands','Hands of the Hollow Sun'],
+  boots:['Comet Treads','Thorn Walkers','Voidglass Boots','Serpent Steps','Starforge Sabatons','Steps of the Hollow Sun'],
+  aura:['Comet Aura','Thorn Aura','Voidglass Aura','Serpent Aura','Starforge Aura','Aura of the Hollow Sun'],
+  trail:['Comet Trail','Thorn Trail','Voidglass Trail','Serpent Trail','Starforge Trail','Trail of the Hollow Sun'],
+  pet:['Comet Pup','Thorn Sprite','Voidglass Fox','Serpent Whelp','Starforge Dragon','Child of the Hollow Sun'],
+};
+const EXTRA_COLORS = [['#22d3ee','#ecfeff'],['#65a30d','#fef9c3'],['#7c3aed','#f5d0fe'],['#059669','#fde68a'],['#f97316','#fff7ed'],['#be123c','#ffe4e6']];
+for (const slot of COSTUME_SLOTS) EXTRA_COSTUMES[slot.id].forEach((name, j) => {
+  const rar = j < 2 ? RARITIES[2] : j < 4 ? RARITIES[3] : RARITIES[4];
+  COSTUMES.push({ id: slot.id + '_' + (15 + j), slot: slot.id, idx: 15 + j, pattern: 15 + j,
+    name, rarity: rar.id, rarityName: rar.name, rarityColor: rar.color,
+    color: EXTRA_COLORS[j][0], color2: EXTRA_COLORS[j][1],
+    price: Math.round(rar.base * (1 + j * 0.35) / 500) * 500 });
+});
+// v22 migration: legendary costumes got much harder — revoke previously
+// saved legendary unlocks/equips once. They re-earn only via the new feats.
+if (!meta.legendaryCostumeResetV22) {
+  meta.costumesOwned = meta.costumesOwned || {}; meta.costumeEquipped = meta.costumeEquipped || {};
+  for (const it of COSTUMES) if (it.rarity === 'legendary') {
+    delete meta.costumesOwned[it.id];
+    if (meta.costumeEquipped[it.slot] === it.id) meta.costumeEquipped[it.slot] = null;
+  }
+  meta.legendaryCostumeResetV22 = true; saveMeta();
 }
 const costumeOf = id => COSTUMES.find(x => x.id === id) || null;
 const equippedCostume = slot => costumeOf((meta.costumeEquipped || {})[slot]);
@@ -2831,7 +2873,7 @@ function killEnemy(e) {
     }
   }
   if (e.type === 'boss') {
-    run.bossesBonked++; meta.bossesTotal=(meta.bossesTotal||0)+1; if ((run.bossDamageTaken || 0) <= 0) { meta.noDamageBoss = true; meta.noDamageBossCount=(meta.noDamageBossCount||0)+1; subtoast('FLAWLESS BOSS '+meta.noDamageBossCount+'/10 — LEGENDARY ARMOR'); } evaluateLegendary(); if(!meta.unlocked.aegis){meta.unlocked.aegis=true; subtoast('AEGIS UNLOCKED');} saveMeta();
+    run.bossesBonked++; meta.bossesTotal=(meta.bossesTotal||0)+1; if ((run.bossDamageTaken || 0) <= 0) { meta.noDamageBoss = true; meta.noDamageBossCount=(meta.noDamageBossCount||0)+1; subtoast('FLAWLESS BOSS '+meta.noDamageBossCount+'/25 — LEGENDARY ARMOR'); } evaluateLegendary(); if(!meta.unlocked.aegis){meta.unlocked.aegis=true; subtoast('AEGIS UNLOCKED');} saveMeta();
     $('boss-bar').classList.add('hidden');
     $('objective').textContent = 'BONK THE VOID';
     toast(e.name + ' DOWN', '#ff6b81');
@@ -5652,6 +5694,22 @@ function drawCostumeItem(g, it, t) {
   const R = (x, y, w, hh, col) => { g.fillStyle = col || C; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(hh)); };
   const D = shadeCss(C, 0.6);
   const sparkle = (x, y) => { if (Math.floor(t * 3 + x + y) % 3 === 0) { R(x, y, 3, 3, '#ffffff'); R(x - 3, y + 1, 9, 1.6, W); R(x + 1, y - 3, 1.6, 9, W); } };
+  if (it.rarity === 'legendary') { // red legendary with a soft pulsing glow
+    g.save(); g.globalAlpha = 0.22 + Math.sin(t * 4) * 0.07; g.fillStyle = '#ff2d40';
+    g.beginPath(); g.arc(0, 2, 52, 0, TAU); g.fill(); g.restore();
+    sparkle(-30, -34); sparkle(30, 24);
+  }
+  if (p >= 15) { // v22 designs: distinct base silhouette + unique motif overlay
+    drawCostumeItem(g, Object.assign({}, it, { pattern: [8, 9, 10, 12, 13, 11][p - 15] }), t);
+    const bob2 = Math.sin(t * 5 + p) * 3;
+    if (p === 15) { R(-42, -20 + bob2, 8, 8, W); R(34, -20 - bob2, 8, 8, W); R(-39, -30 + bob2, 3, 10, C); R(37, -30 - bob2, 3, 10, C); } // comet orbs
+    else if (p === 16) { for (let i = 0; i < 5; i++) R(-34 + i * 16, 44 - (i % 2) * 8, 5, 14, C); } // thorn spikes
+    else if (p === 17) { for (let i = 0; i < 6; i++) { const a = t * 2 + i / 6 * TAU; R(Math.cos(a) * 44 - 3, Math.sin(a) * 40 - 3, 7, 7, i % 2 ? W : C); } } // voidglass shards
+    else if (p === 18) { for (let i = 0; i < 6; i++) R(-38 + i * 14, 30 + Math.sin(t * 6 + i) * 5, 10, 6, i % 2 ? W : C); } // serpent wave
+    else if (p === 19) { sparkle(-36, -28); sparkle(36, -10); sparkle(-30, 34); sparkle(30, 40); R(-4, -58 + bob2, 9, 9, W); } // starforge sparks
+    else { g.save(); g.globalAlpha = 0.85; g.strokeStyle = C; g.lineWidth = 5; g.beginPath(); g.arc(0, -34 + bob2, 17, 0, TAU); g.stroke(); g.restore(); R(-3, -40 + bob2, 7, 7, W); } // hollow sun ring
+    return;
+  }
   if (it.slot === 'hat') {
     if (p === 0) { R(-17, -36, 34, 6); R(-12, -44, 24, 9); R(8, -38, 14, 4, W); } // scout cap + brim
     else if (p === 1) { R(-18, -48, 36, 8); R(-18, -40, 7, 22); R(11, -40, 7, 22); R(-11, -48, 22, 5, W); } // hood
@@ -6245,7 +6303,7 @@ function evaluateAchievements() {
   if ((meta.bestTier||0)>=8 && !meta.unlocked.umbra) meta.unlocked.umbra=true;
   if (meta.bestTime>=900 && !meta.unlocked.oracle) meta.unlocked.oracle=true;
   if ((meta.bossesTotal||0)>=15 && !meta.unlocked.eclipse) meta.unlocked.eclipse=true;
-  if ((meta.bestLevel||0)>=500) for (const id of ['aurelion','nyxar','chronarch']) meta.unlocked[id]=true;
+  for (const c of CHARACTERS) if (c.unlockLevel && (meta.bestLevel||0) >= c.unlockLevel) meta.unlocked[c.id] = true;
   saveMeta();
   if (fresh.length && typeof toast === 'function') {
     toast('🏆 ' + fresh[0].name + '  +' + (fresh[0].reward || 0) + ' 🪙', '#ffd166');
@@ -6260,7 +6318,7 @@ function renderCharacters() {
   for (const c of CHARACTERS) {
     const unlocked = !!meta.unlocked[c.id];
     const b = document.createElement('button');
-    b.className = 'char-btn' + (meta.character === c.id ? ' selected' : '') + (unlocked ? '' : ' locked');
+    b.className = 'char-btn' + (meta.character === c.id ? ' selected' : '') + (unlocked ? '' : ' locked') + (c.legendary ? ' legendary-hero' : '');
     const bars = Object.entries(c.bars).map(([k, v]) =>
       '<span class="stat-row"><em>' + k + '</em><span class="stat-track"><span class="stat-fill" style="width:' +
       (v * 20) + '%"></span></span></span>').join('');
@@ -6269,13 +6327,14 @@ function renderCharacters() {
       '<span class="hero-desc">' + HERO_LORE[c.id].tag + '</span>' +
       '<span class="hero-power">E — ' + c.power + ' (' + c.cd + 's)</span>' +
       '<span class="hero-power-desc">' + c.powerDesc + '</span>' +
+      (c.legendary ? '<span class="hero-passive">Passive: ' + HERO_LORE[c.id].passive + '</span>' : '') +
       '<span class="stat-bars">' + bars + '</span>' +
       (unlocked ? '' : '<span class="hero-lock">🔒 ' + c.unlock + '</span>');
     const cv = b.querySelector('.hero-preview');
     if (cv) { const g = cv.getContext('2d');
       g.imageSmoothingEnabled = false; 
       g.translate(56, 42);
-      if (!unlocked) g.globalAlpha = 0.45;
+      if (!unlocked && !c.legendary) g.globalAlpha = 0.45; // legendary heroes stay fully visible as a preview
       drawHeroPreview(g, c, 1.1);
       g.globalAlpha = 1;
     }

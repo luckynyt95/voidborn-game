@@ -28,12 +28,12 @@ growing horde across 10 sectors that lap forever, harder every time.
   Gold Rush); spell evolutions visibly transform your hero
 - Daily Speed Race: same seed for everyone — kill Agent Raka fastest
 - 25 strong power-ups including 10 extremely powerful rares, unlocked permanently in the shop
-- 100 achievements with progress and coin rewards
+- 111 achievements with progress and coin rewards
 - Downloadable score card + challenge-a-friend seeded links
 - A boss duel from 1:30, then every 2:00 — the arena seals, it's you vs the boss:
   12 bosses: beam wardens, spiral queens, slam titans, mirror clones, teleporting and phase-shifting hunters
 - Void Resonance: kills charge a burst that slows time and doubles XP
-- 120 shiny costumes (hat, cape, armor, gloves, boots, aura, trail, pet) across Common to
+- 168 shiny costumes (hat, cape, armor, gloves, boots, aura, trail, pet) across Common to
   Mythical rarities — Legendary pieces can't be bought, only earned
   through near-impossible feats
 - Daily quests, achievements, chests and a daily seed run

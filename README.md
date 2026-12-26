@@ -126,7 +126,7 @@ the single-file `BONK-THE-VOID-play.html` playtest build, or serve the folder:
   sectors. Quality enemies move smart: predictive intercept, flanking orbits,
   ranged strafing bands and cooldown-gated bullet dodges; very fast types
   (stinger/raider/reaver) telegraph every lunge.
-- **100 achievements** across Survival, Kills, Bosses, Sectors, Mastery, Collection,
+- **111 achievements** across Survival, Kills, Bosses, Sectors, Mastery, Collection,
   Wealth and Legends, each with progress, coin reward and unlock toast; the menu list
   scrolls and filters by search/category/status. Past lifetime progress counts.
 - Dash is a snappy 0.35s fixed-direction burst (2s cooldown, Lancer 1.2s),
@@ -286,3 +286,20 @@ starts clean.
   Guest#XXXX. Packages: poki / crazygames / itch / gamedistribution zips.
   No own server needed (Firebase leaderboard; Poki CSP approval required).
 - Build stamp v21 shown in menu; assets versioned ?v=12.
+
+## v22 legendary update (27 Dec 2026)
+- **111 achievements**, targets made much harder across every category,
+  plus 11 extreme achievements (60:00 survive, 75k kills/run, 2M total
+  kills, 750 bosses, Sector 100, Level 400, 10M score, 150 costumes...).
+- Costume Shop expanded to **168 items**: every section now has at least
+  **5 Rare, 4 Epic, 3 Mythical and 1 Legendary**, all unique designs.
+  Legendary costumes are red with a pulsing glow.
+- Legendary costume feats made much harder again (90:00 survive, 2.5M
+  total kills, 250k kills/run, Sector 75, 25M score, Level 400, 25
+  flawless bosses, 45:00 Overdrive). Previously saved legendary costume
+  unlocks are revoked once by migration and must be re-earned.
+- Legendary heroes are fully visible in the roster (art, power and
+  passive shown, never greyed out) and unlock at Level **200**
+  (AURELION), **300** (NYXAR) and **400** (CHRONARCH) in one run.
+  Never coin-buyable.
+- Build stamp v22 shown in menu; assets versioned ?v=13.

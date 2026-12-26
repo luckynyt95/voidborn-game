@@ -672,3 +672,10 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .card:nth-child(3) .c-icon .px-icon{animation-delay:.7s}
 .spell-card .spell-icon{animation:pxFloat 2.1s ease-in-out infinite}
 .char-btn .hero-preview{animation:pxFloat 2.6s ease-in-out infinite}
+
+/* v22: legendary heroes fully visible preview; red glowing legendary costumes */
+.char-btn.legendary-hero{opacity:1;border-color:#ff2d40;box-shadow:0 0 18px rgba(255,45,64,.55),5px 5px 0 #000;background:repeating-conic-gradient(#2b0a14 0 25%,#3a0f1e 0 50%) 0 0/8px 8px}
+.char-btn.legendary-hero .hero-lock{color:#ff8fa3}
+.hero-passive{display:block;font-size:11px;color:#ffd166;line-height:1.4}
+.costume-card.rarity-legendary{background:repeating-conic-gradient(#2b0a14 0 25%,#45101f 0 50%) 0 0/8px 8px;box-shadow:5px 5px 0 #000,0 0 24px rgba(255,45,64,.8);animation:legendGlow 1.6s steps(2) infinite}
+.costume-card.rarity-mythical{box-shadow:5px 5px 0 #000,0 0 18px rgba(232,121,249,.55)}
